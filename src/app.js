@@ -651,7 +651,8 @@ function automaticTimelinePicks() {
 // is a "job" that occupies the paper from its first deadline until its
 // notification. After a rejection you need `turnaroundWeeks` to revise before
 // the next deadline. We want the longest sequence of venues you could try one
-// after another if every one of them rejects you.
+// after another if every one of them rejects you, chosen from the conferences
+// you ticked.
 //
 // This is weighted interval scheduling: sort by notification date, and for each
 // conference find the best chain that ends with it. "Best" means the most
@@ -672,9 +673,9 @@ function rankPoints(conference) {
   return points;
 }
 
-function resubmissionChain() {
+function resubmissionChain(tickedConferences) {
   const gapDays = settings.turnaroundWeeks * 7;
-  const candidates = getVisibleConferences()
+  const candidates = tickedConferences
     .filter((conference) => !isRejectedVenue(conference))
     .filter((conference) => deadlineStatus(conference) === "ok")
     .filter((conference) => conference.notificationDate); // need a known end
@@ -728,10 +729,14 @@ function isBetterChain(a, b) {
   return a.relevance > b.relevance + 1e-9;
 }
 
-function renderChainSummary(chain) {
+function renderChainSummary(chain, numberTicked) {
   const summary = element("chainSummary");
+  if (numberTicked === 0) {
+    summary.innerHTML = "Tick conferences below to plan a resubmission chain from them.";
+    return;
+  }
   if (chain.length === 0) {
-    summary.innerHTML = "No chain possible: no visible conference has a reachable deadline and a known notification date.";
+    summary.innerHTML = "No chain possible: none of the ticked conferences has a reachable deadline and a known notification date.";
     return;
   }
   const steps = chain.map((conference) =>
@@ -741,7 +746,7 @@ function renderChainSummary(chain) {
     ? ` <span class="est">includes guessed dates</span>`
     : "";
   summary.innerHTML =
-    `Longest resubmission chain (${chain.length} venue${chain.length === 1 ? "" : "s"}, ` +
+    `Longest chain from your ${numberTicked} ticked (${chain.length} venue${chain.length === 1 ? "" : "s"}, ` +
     `${settings.turnaroundWeeks} wk to revise between each): ${steps.join(" → ")}${guessed}`;
 }
 
@@ -793,7 +798,9 @@ function setUpControls() {
     settings.timelineConferenceIds = null;
   });
   onChange("chainPick", "click", () => {
-    settings.timelineConferenceIds = new Set(resubmissionChain().map((conference) => conference.id));
+    // Untick everything that isn't part of the chain.
+    const ticked = getVisibleConferences().filter((conference) => getTimelineConferenceIds().has(conference.id));
+    settings.timelineConferenceIds = new Set(resubmissionChain(ticked).map((conference) => conference.id));
   });
   onChange("clearPick", "click", () => {
     settings.timelineConferenceIds = new Set();
@@ -1261,7 +1268,7 @@ function yesNo(value) {
 // -----------------------------------------------------------------------------
 
 // Only conferences that are ticked AND pass the filters are drawn.
-function renderTimeline(timelineIds, visibleConferences) {
+function renderTimeline(timelineIds, visibleConferences, chain) {
   const container = element("timeline");
   const pickedConferences = visibleConferences.filter((conference) => timelineIds.has(conference.id));
 
@@ -1306,7 +1313,7 @@ function renderTimeline(timelineIds, visibleConferences) {
   }
 
   const rowHtml = rows.map((conference) =>
-    timelineRow(conference, conference === rejectedEdition, positionPercent)
+    timelineRow(conference, conference === rejectedEdition, positionPercent, chain.indexOf(conference) + 1)
   );
 
   container.innerHTML = `
@@ -1373,7 +1380,8 @@ function verticalLine(cssClass, date, label, startMonth, endMonth, positionPerce
   return `<div class="tl-vline ${cssClass}" style="left:${left}"><span>${label}</span></div>`;
 }
 
-function timelineRow(conference, isRejectedEdition, positionPercent) {
+// chainStep: 1, 2, ... for conferences in the resubmission chain, 0 otherwise.
+function timelineRow(conference, isRejectedEdition, positionPercent, chainStep) {
   // Every tooltip on a guessed row says so.
   const guessNote = conference.estimated ? ` (guessed from ${conference.basedOn})` : "";
 
@@ -1406,6 +1414,9 @@ function timelineRow(conference, isRejectedEdition, positionPercent) {
   }
 
   let label = escapeHtml(displayName(conference));
+  if (chainStep > 0) {
+    label = `<span class="step" title="Step ${chainStep} of the longest chain">${chainStep}</span>` + label;
+  }
   if (isRejectedEdition) {
     label += " <small>✗</small>";
   }
@@ -1454,8 +1465,10 @@ function render() {
   renderRankFilters();
   renderPolicyFilters();
   renderTable(visibleConferences, timelineIds);
-  renderTimeline(timelineIds, visibleConferences);
-  renderChainSummary(resubmissionChain());
+  const ticked = visibleConferences.filter((conference) => timelineIds.has(conference.id));
+  const chain = resubmissionChain(ticked);
+  renderTimeline(timelineIds, visibleConferences, chain);
+  renderChainSummary(chain, ticked.length);
 }
 
 setUpControls();
