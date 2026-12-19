@@ -7,7 +7,7 @@ categories:
   - parallel
   - perf
 rank:
-  ccf: 'C'
+  ccf: null
   core: 'National'
 estimated: false
 basedOn: null

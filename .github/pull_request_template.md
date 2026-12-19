@@ -15,5 +15,6 @@
 - [ ] Dates are `YYYY-MM-DD`, and unknown values are `null`
 - [ ] Dates come from the official call for papers. If you guessed them from last year, set `estimated: true` and say where in `basedOn`
 - [ ] `categories` only uses keys from `conferences/categories.yaml`
+- [ ] `rank` comes from the official lists only (ccf.org.cn, portal.core.edu.au), matched by full conference name, not just acronym. Not listed = `null`
 
 You don't need to build anything locally. A check runs automatically on this PR and points to any file with a problem.
