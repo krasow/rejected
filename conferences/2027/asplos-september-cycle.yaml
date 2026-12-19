@@ -33,6 +33,7 @@ policy:
   other: >-
     Author response Dec 1–4, 2026. Rapid review round reads only the first two pages. Max 4 submissions per author per
     cycle. Outcomes include Major Revision (resubmit at camera-ready, 6 weeks after notification).
-    A rejected paper (rapid round or main review, or withdrawn after reviews) is barred from the
-    next two ASPLOS cycles: the earliest return is ASPLOS '28 September.
+    A paper rejected here (rapid round or main review) cannot go to the next cycle (ASPLOS '28 April); the
+    earliest return is ASPLOS '28 September. Withdrawing after reviews counts as a rejection and bars the next two
+    cycles.
 notes: No separate abstract deadline. Notification is the final decision; rapid-review rejections come earlier and are ignored here.
