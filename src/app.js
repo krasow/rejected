@@ -229,6 +229,8 @@ function defaultSettings() {
     deadlineTo: "",
     // field -> chosen value, e.g. { arxivAllowed: true }. Missing field = "Any".
     policyFilters: {},
+    // Keep conferences whose policy is unknown (null) when a policy filter is set.
+    includeUnknownPolicies: false,
     searchText: "",
     expandedConferenceIds: new Set(),
   };
@@ -256,6 +258,7 @@ function settingsFromStorage() {
   loaded.deadlineFrom = saved.deadlineFrom ?? "";
   loaded.deadlineTo = saved.deadlineTo ?? "";
   loaded.policyFilters = saved.policyFilters ?? {};
+  loaded.includeUnknownPolicies = saved.includeUnknownPolicies ?? false;
   return loaded;
 }
 
@@ -270,6 +273,7 @@ function saveSettings() {
     deadlineFrom: settings.deadlineFrom,
     deadlineTo: settings.deadlineTo,
     policyFilters: settings.policyFilters,
+    includeUnknownPolicies: settings.includeUnknownPolicies,
     timelineConferenceIds: settings.timelineConferenceIds ? [...settings.timelineConferenceIds] : null,
   };
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(toSave));
@@ -305,6 +309,9 @@ function settingsFromUrl(urlParams) {
   }
   if (urlParams.has("sort")) {
     loaded.sortBy = urlParams.get("sort");
+  }
+  if (urlParams.get("unknown") === "1") {
+    loaded.includeUnknownPolicies = true;
   }
   if (urlParams.get("hide") === "1") {
     loaded.hideImpossibleDeadlines = true;
@@ -354,6 +361,9 @@ function updateUrl() {
   }
   if (settings.hideImpossibleDeadlines) {
     urlParams.set("hide", "1");
+  }
+  if (settings.includeUnknownPolicies) {
+    urlParams.set("unknown", "1");
   }
   if (settings.selectedCategories.size > 0) {
     urlParams.set("cats", [...settings.selectedCategories].join(","));
@@ -501,7 +511,12 @@ function matchesFilters(conference) {
   }
 
   for (const [field, wantedValue] of Object.entries(settings.policyFilters)) {
-    if (conference.policy[field] !== wantedValue) {
+    const value = conference.policy[field];
+    const isUnknown = value === null;
+    if (isUnknown && settings.includeUnknownPolicies) {
+      continue;
+    }
+    if (value !== wantedValue) {
       return false;
     }
   }
@@ -641,6 +656,10 @@ function setUpControls() {
   });
 
   setUpPolicyFilters();
+  element("includeUnknown").checked = settings.includeUnknownPolicies;
+  onChange("includeUnknown", "change", (event) => {
+    settings.includeUnknownPolicies = event.target.checked;
+  });
   onChange("resetFilters", "click", resetFilters);
 
   element("tags").addEventListener("click", handleCategoryClick);
@@ -680,12 +699,14 @@ function resetFilters() {
   settings.deadlineFrom = "";
   settings.deadlineTo = "";
   settings.policyFilters = {};
+  settings.includeUnknownPolicies = false;
   settings.searchText = "";
   settings.hideImpossibleDeadlines = false;
   element("deadlineFrom").value = "";
   element("deadlineTo").value = "";
   element("q").value = "";
   element("hideInfeasible").checked = false;
+  element("includeUnknown").checked = false;
 }
 
 // Make each policy dropdown show the current setting, highlighted when in use.
