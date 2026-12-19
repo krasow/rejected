@@ -1,7 +1,8 @@
 :root {
   --c-abs: #8b5cf6;
   --c-dl: #e11d48;
-  --c-rev: #f59e0b;
+  --c-rev: #64748b;
+  --c-guess: #f59e0b;
   --c-note: #0ea5e9;
   --c-conf: #10b981;
   --c-ready: #e11d48;
@@ -46,7 +47,7 @@ td .tag { cursor: default; font-size: .68rem; padding: 0 .45rem; }
 .lg { display: inline-block; width: 12px; height: 12px; }
 .lg.abs { background: var(--c-abs); width: 3px; }
 .lg.dl { background: var(--c-dl); transform: rotate(45deg) scale(.8); }
-.lg.rev { background: repeating-linear-gradient(45deg, var(--c-rev) 0 3px, transparent 3px 6px); border: 1px solid var(--c-rev); height: 8px; width: 18px; }
+.lg.rev { background: var(--c-rev); height: 6px; width: 18px; border-radius: 3px; }
 .lg.note { background: var(--c-note); border-radius: 50%; }
 .lg.conf { background: var(--c-conf); height: 8px; width: 18px; border-radius: 3px; }
 .lg.ready { border-left: 2px dashed var(--c-ready); width: 2px; height: 14px; }
@@ -81,21 +82,21 @@ button.sm { padding: .2rem .7rem; font-size: .8rem; }
 .mk.dl { width: 11px; height: 11px; background: var(--c-dl); transform: translate(-50%, -50%) rotate(45deg); }
 .mk.note { width: 11px; height: 11px; background: var(--c-note); border-radius: 50%; }
 .bar { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; border-radius: 3px; }
-.bar.rev { height: 8px; background: repeating-linear-gradient(45deg, var(--c-rev) 0 3px, transparent 3px 6px); border: 1px solid var(--c-rev); opacity: .85; }
+.bar.rev { height: 6px; background: var(--c-rev); border-radius: 3px; opacity: .75; }
 .bar.conf { height: 12px; background: var(--c-conf); min-width: 6px; }
 /* Guessed rows: hatched background, hollow dashed markers, outlined bars. */
 .tl-row.estimated .track {
-  background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--c-rev) 9%, transparent) 6px 12px);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--c-guess) 9%, transparent) 6px 12px);
 }
 .tl-row.estimated .name { font-style: italic; font-weight: 500; color: var(--pico-muted-color); }
 .tl-row.estimated .mk.abs { background: transparent; border-left: 3px dotted var(--c-abs); }
 .tl-row.estimated .mk.dl { background: var(--pico-card-background-color); border: 2px dashed var(--c-dl); }
 .tl-row.estimated .mk.note { background: var(--pico-card-background-color); border: 2px dashed var(--c-note); }
-.tl-row.estimated .bar.rev { background: transparent; border: 1px dashed var(--c-rev); }
+.tl-row.estimated .bar.rev { background: transparent; border: 2px dashed var(--c-rev); height: 8px; }
 .tl-row.estimated .bar.conf { background: transparent; border: 2px dashed var(--c-conf); }
-.lg.guess { width: 18px; height: 12px; border: 1px dashed var(--c-rev);
-  background: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--c-rev) 35%, transparent) 3px 6px); }
-.guessed-date { font-style: italic; color: var(--c-rev); border-bottom: 1px dotted var(--c-rev); cursor: help; }
+.lg.guess { width: 18px; height: 12px; border: 1px dashed var(--c-guess);
+  background: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--c-guess) 35%, transparent) 3px 6px); }
+.guessed-date { font-style: italic; color: var(--c-guess); border-bottom: 1px dotted var(--c-guess); cursor: help; }
 .tl-row.passed .mk.dl { background: transparent; border: 2px solid var(--c-dl); }
 .tl-empty { padding: 1.5rem; text-align: center; color: var(--pico-muted-color); }
 
@@ -117,9 +118,9 @@ button.sm { padding: .2rem .7rem; font-size: .8rem; }
 .fitn { font-size: .72rem; color: var(--pico-muted-color); margin-left: .3rem; }
 .prep { font-weight: 600; white-space: nowrap; }
 .prep.ok { color: var(--c-conf); }
-.prep.tight { color: var(--c-rev); }
+.prep.tight { color: var(--c-guess); }
 .prep.no { color: var(--c-dl); }
-.est { font-size: .65rem; font-style: italic; color: var(--c-rev); border: 1px solid var(--c-rev); border-radius: 3px; padding: 0 .25rem; margin-left: .25rem; }
+.est { font-size: .65rem; font-style: italic; color: var(--c-guess); border: 1px solid var(--c-guess); border-radius: 3px; padding: 0 .25rem; margin-left: .25rem; }
 .expand { border: none; background: none; padding: .1rem .4rem; color: var(--pico-primary); cursor: pointer; font-size: .8rem; white-space: nowrap; }
 tr.policy-row td { background: var(--pico-card-sectioning-background-color) !important; padding: .75rem 1rem 1rem; }
 .policy { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem 1.5rem; }
