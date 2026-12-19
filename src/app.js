@@ -655,7 +655,18 @@ function automaticTimelinePicks() {
 //
 // This is weighted interval scheduling: sort by notification date, and for each
 // conference find the best chain that ends with it. "Best" means the most
-// venues; ties go to the higher total relevance, then the earlier finish.
+// venues; ties go to the higher total rank (see rankPoints), then the higher
+// total relevance, then the earlier finish.
+
+// CORE A* 4, A 3, B 2, C 1 plus CCF A 3, B 2, C 1. Unranked / "National" = 0.
+const RANK_POINTS = {
+  core: { "A*": 4, "A": 3, "B": 2, "C": 1 },
+  ccf: { "A": 3, "B": 2, "C": 1 },
+};
+
+function rankPoints(conference) {
+  return (RANK_POINTS.core[conference.rank.core] ?? 0) + (RANK_POINTS.ccf[conference.rank.ccf] ?? 0);
+}
 
 function resubmissionChain() {
   const gapDays = settings.turnaroundWeeks * 7;
@@ -665,10 +676,10 @@ function resubmissionChain() {
     .filter((conference) => conference.notificationDate); // need a known end
   candidates.sort((a, b) => a.notificationDate - b.notificationDate);
 
-  // best[i] = { count, relevance, previous } for the best chain ending at candidates[i]
+  // best[i] = { count, rank, relevance, previous } for the best chain ending at candidates[i]
   const best = [];
   candidates.forEach((conference, i) => {
-    let chosen = { count: 1, relevance: relevanceScore(conference), previous: -1 };
+    let chosen = { count: 1, rank: rankPoints(conference), relevance: relevanceScore(conference), previous: -1 };
     for (let j = 0; j < i; j++) {
       const readyAgain = addDays(candidates[j].notificationDate, gapDays);
       if (readyAgain > firstDeadline(conference)) {
@@ -676,6 +687,7 @@ function resubmissionChain() {
       }
       const option = {
         count: best[j].count + 1,
+        rank: best[j].rank + rankPoints(conference),
         relevance: best[j].relevance + relevanceScore(conference),
         previous: j,
       };
@@ -705,6 +717,9 @@ function resubmissionChain() {
 function isBetterChain(a, b) {
   if (a.count !== b.count) {
     return a.count > b.count;
+  }
+  if (a.rank !== b.rank) {
+    return a.rank > b.rank;
   }
   return a.relevance > b.relevance + 1e-9;
 }
