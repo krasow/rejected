@@ -233,7 +233,7 @@ function defaultSettings() {
   return {
     rejectedVenue: "", // "" = no venue picked yet
     rejectionDate: toIsoString(TODAY),
-    turnaroundWeeks: 2,
+    turnaroundWeeks: 0,
     sortBy: "relevance",
     hideImpossibleDeadlines: false,
     selectedCategories: new Set(),
