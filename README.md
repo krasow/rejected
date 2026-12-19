@@ -22,7 +22,7 @@ full: International Conference for High Performance Computing, ...   # required
 cfp: https://...
 categories: [hpc, parallel]     # required, from categories.yaml; the first counts double for relevance
 rank:
-  ccf: 'A'                      # A | B | C | null. Only from ccf.org.cn/Academic_Evaluation
+  ccf: 'A'                      # A | B | C | null. Only from the 2026 (7th ed.) PDF on ccf.org.cn/Academic_Evaluation/home (the per-category pages still show 2022)
   core: 'A'                     # A* | A | B | C | 'National: <country>' | 'National/Regional' | null. Only from portal.core.edu.au (ICORE2026)
 estimated: false                # true = CFP not out, dates guessed
 basedOn: null                   # required if estimated, e.g. "SC26 (paper Apr 8)"
