@@ -658,14 +658,18 @@ function automaticTimelinePicks() {
 // venues; ties go to the higher total rank (see rankPoints), then the higher
 // total relevance, then the earlier finish.
 
-// CORE A* 4, A 3, B 2, C 1 plus CCF A 3, B 2, C 1. Unranked / "National" = 0.
-const RANK_POINTS = {
-  core: { "A*": 4, "A": 3, "B": 2, "C": 1 },
-  ccf: { "A": 3, "B": 2, "C": 1 },
-};
-
+// Both lists count equally: each list's top tier is worth 1 and the rest are
+// evenly spaced below it. CORE A* 1, A 0.75, B 0.5, C 0.25; CCF A 1, B 0.67, C 0.33.
+// Unranked / "National" = 0. A venue's points are the sum over both lists.
 function rankPoints(conference) {
-  return (RANK_POINTS.core[conference.rank.core] ?? 0) + (RANK_POINTS.ccf[conference.rank.ccf] ?? 0);
+  let points = 0;
+  for (const { list, tiers } of RANK_LISTS) {
+    const position = tiers.indexOf(conference.rank[list]);
+    if (position !== -1) {
+      points += (tiers.length - position) / tiers.length;
+    }
+  }
+  return points;
 }
 
 function resubmissionChain() {
@@ -718,7 +722,7 @@ function isBetterChain(a, b) {
   if (a.count !== b.count) {
     return a.count > b.count;
   }
-  if (a.rank !== b.rank) {
+  if (Math.abs(a.rank - b.rank) > 1e-9) {
     return a.rank > b.rank;
   }
   return a.relevance > b.relevance + 1e-9;
