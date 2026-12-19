@@ -6,6 +6,9 @@ categories:
   - compilers
   - arch
   - parallel
+rank:
+  ccf: 'B'
+  core: 'B'
 estimated: true
 basedOn: PACT 2026 (abstract Apr 17, paper Apr 24, notification Aug 5)
 abstract: '2027-04-17'

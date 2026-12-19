@@ -6,6 +6,9 @@ categories:
   - hpc
   - parallel
   - perf
+rank:
+  ccf: 'C'
+  core: 'National'
 estimated: false
 basedOn: null
 abstract: '2026-12-14'

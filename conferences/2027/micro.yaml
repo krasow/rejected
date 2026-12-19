@@ -4,6 +4,9 @@ full: IEEE/ACM International Symposium on Microarchitecture
 cfp: https://www.microarch.org/micro59/submit/papers.php
 categories:
   - arch
+rank:
+  ccf: 'A'
+  core: 'A*'
 estimated: true
 basedOn: MICRO-59 (abstract Mar 31, paper Apr 7, notification Jul 7, 2026)
 abstract: '2027-03-31'

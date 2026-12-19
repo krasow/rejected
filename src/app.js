@@ -50,6 +50,20 @@ const POLICY_FILTERS = [
   },
 ];
 
+// Conference rankings, best tier first. Each list gets an "at least this tier" filter.
+// Venues the list doesn't rank (or ranks only "National") never pass that filter.
+const RANK_LISTS = [
+  { list: "ccf", label: "CCF rank", tiers: ["A", "B", "C"] },
+  { list: "core", label: "CORE rank", tiers: ["A*", "A", "B", "C"] },
+];
+
+// true if `tier` is `minimumTier` or better, e.g. meetsRank("ccf", "A", "B") -> true
+function meetsRank(list, tier, minimumTier) {
+  const tiers = RANK_LISTS.find((entry) => entry.list === list).tiers;
+  const position = tiers.indexOf(tier);
+  return position !== -1 && position <= tiers.indexOf(minimumTier);
+}
+
 
 // -----------------------------------------------------------------------------
 // Date helpers
@@ -231,6 +245,8 @@ function defaultSettings() {
     policyFilters: {},
     // Keep conferences whose policy is unknown (null) when a policy filter is set.
     includeUnknownPolicies: false,
+    // list -> lowest tier you'd accept, e.g. { ccf: "B", core: "A" }. Missing list = "Any".
+    minimumRanks: {},
     searchText: "",
     expandedConferenceIds: new Set(),
   };
@@ -259,6 +275,7 @@ function settingsFromStorage() {
   loaded.deadlineTo = saved.deadlineTo ?? "";
   loaded.policyFilters = saved.policyFilters ?? {};
   loaded.includeUnknownPolicies = saved.includeUnknownPolicies ?? false;
+  loaded.minimumRanks = saved.minimumRanks ?? {};
   return loaded;
 }
 
@@ -274,6 +291,7 @@ function saveSettings() {
     deadlineTo: settings.deadlineTo,
     policyFilters: settings.policyFilters,
     includeUnknownPolicies: settings.includeUnknownPolicies,
+    minimumRanks: settings.minimumRanks,
     timelineConferenceIds: settings.timelineConferenceIds ? [...settings.timelineConferenceIds] : null,
   };
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(toSave));
@@ -325,6 +343,14 @@ function settingsFromUrl(urlParams) {
   loaded.deadlineFrom = urlParams.get("from") ?? "";
   loaded.deadlineTo = urlParams.get("to") ?? "";
   loaded.searchText = (urlParams.get("q") ?? "").toLowerCase();
+
+  // Rank filters: ?ccf=B&core=A
+  for (const { list, tiers } of RANK_LISTS) {
+    const tier = urlParams.get(list);
+    if (tiers.includes(tier)) {
+      loaded.minimumRanks[list] = tier;
+    }
+  }
 
   // Policy filters: find the option whose value matches the text in the URL.
   for (const filter of POLICY_FILTERS) {
@@ -382,6 +408,9 @@ function updateUrl() {
   }
   for (const [field, value] of Object.entries(settings.policyFilters)) {
     urlParams.set(POLICY_FILTER_PARAMS[field], String(value));
+  }
+  for (const [list, tier] of Object.entries(settings.minimumRanks)) {
+    urlParams.set(list, tier);
   }
 
   // URLSearchParams escapes commas; leave them readable.
@@ -508,6 +537,15 @@ function matchesFilters(conference) {
   }
   if (settings.deadlineTo && conference.paper > settings.deadlineTo) {
     return false;
+  }
+
+  // The venue that rejected you stays listed for reference, whatever its rank.
+  if (!isRejectedVenue(conference)) {
+    for (const [list, minimumTier] of Object.entries(settings.minimumRanks)) {
+      if (!meetsRank(list, conference.rank[list], minimumTier)) {
+        return false;
+      }
+    }
   }
 
   for (const [field, wantedValue] of Object.entries(settings.policyFilters)) {
@@ -751,6 +789,7 @@ function setUpControls() {
     settings.deadlineTo = event.target.value;
   });
 
+  setUpRankFilters();
   setUpPolicyFilters();
   element("includeUnknown").checked = settings.includeUnknownPolicies;
   onChange("includeUnknown", "change", (event) => {
@@ -761,6 +800,40 @@ function setUpControls() {
   element("tags").addEventListener("click", handleCategoryClick);
   element("table").addEventListener("click", handlePolicyToggle);
   element("table").addEventListener("change", handleTimelineCheckbox);
+}
+
+// One "at least" dropdown per ranking list: Any / A* only / A or better / ...
+function setUpRankFilters() {
+  const container = element("rankFilters");
+  for (const { list, label, tiers } of RANK_LISTS) {
+    const options = tiers.map((tier, index) => {
+      const text = index === 0 ? `${tier} only` : `${tier} or better`;
+      return `<option value="${escapeHtml(tier)}">${text}</option>`;
+    });
+    container.insertAdjacentHTML("beforeend", `
+      <label>${escapeHtml(label)}
+        <select data-rank-list="${list}"><option value="">Any</option>${options.join("")}</select>
+      </label>`);
+  }
+
+  container.addEventListener("change", (event) => {
+    const list = event.target.dataset.rankList;
+    if (event.target.value === "") {
+      delete settings.minimumRanks[list];
+    } else {
+      settings.minimumRanks[list] = event.target.value;
+    }
+    saveSettings();
+    render();
+  });
+}
+
+function renderRankFilters() {
+  for (const select of element("rankFilters").querySelectorAll("select")) {
+    const tier = settings.minimumRanks[select.dataset.rankList];
+    select.value = tier ?? "";
+    select.classList.toggle("active", tier !== undefined);
+  }
 }
 
 // Builds one <select> per entry in POLICY_FILTERS.
@@ -795,6 +868,7 @@ function resetFilters() {
   settings.deadlineFrom = "";
   settings.deadlineTo = "";
   settings.policyFilters = {};
+  settings.minimumRanks = {};
   settings.includeUnknownPolicies = false;
   settings.searchText = "";
   settings.hideImpossibleDeadlines = false;
@@ -991,9 +1065,20 @@ function nameCell(conference) {
     .join("");
 
   return `
-    <strong>${title}</strong>${estimatedBadge}
+    <strong>${title}</strong>${estimatedBadge}${rankBadges(conference)}
     <span class="full">${escapeHtml(conference.full)}</span>
     <span class="tagrow">${categoryTags}</span>`;
+}
+
+// e.g. "CCF A" "CORE A*". Lists that don't rank the venue are left out.
+function rankBadges(conference) {
+  const badges = RANK_LISTS
+    .filter(({ list }) => conference.rank[list])
+    .map(({ list }) => {
+      const tier = conference.rank[list];
+      return `<span class="rank" title="${list.toUpperCase()} ranking">${list.toUpperCase()} ${escapeHtml(tier)}</span>`;
+    });
+  return badges.length ? `<span class="ranks">${badges.join("")}</span>` : "";
 }
 
 function relevanceCell(conference) {
@@ -1347,6 +1432,7 @@ function render() {
 
   renderVenuePrompt();
   renderCategoryButtons();
+  renderRankFilters();
   renderPolicyFilters();
   renderTable(visibleConferences, timelineIds);
   renderTimeline(timelineIds, visibleConferences);

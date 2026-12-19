@@ -7,6 +7,9 @@ categories:
   - hpc
   - distributed
   - arch
+rank:
+  ccf: 'B'
+  core: 'B'
 estimated: true
 basedOn: ICPP 2026 (abstract Apr 24, paper May 1, notification Jun 30)
 abstract: '2027-04-24'

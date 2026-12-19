@@ -5,6 +5,9 @@ cfp: https://iiswc.org/iiswc2026/cfp.html
 categories:
   - perf
   - arch
+rank:
+  ccf: null
+  core: null
 estimated: true
 basedOn: IISWC 2026 (abstract May 14, paper May 21, notification Jul 27)
 abstract: '2027-05-14'

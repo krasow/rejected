@@ -6,6 +6,9 @@ cfp: https://middleware-conf.github.io/2027/call-for-papers/
 categories:
   - distributed
   - cloud
+rank:
+  ccf: 'B'
+  core: 'A'
 estimated: false
 basedOn: null
 abstract: '2027-05-28'

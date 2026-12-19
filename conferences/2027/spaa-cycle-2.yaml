@@ -7,6 +7,9 @@ categories:
   - theory
   - parallel
   - arch
+rank:
+  ccf: 'B'
+  core: 'B'
 estimated: false
 basedOn: null
 abstract: '2027-01-22'

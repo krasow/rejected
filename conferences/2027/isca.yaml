@@ -4,6 +4,9 @@ full: ACM/IEEE International Symposium on Computer Architecture
 cfp: https://www.iscaconf.org/isca2027/submit/callforpapers.php
 categories:
   - arch
+rank:
+  ccf: 'A'
+  core: 'A*'
 estimated: false
 basedOn: null
 abstract: '2026-11-09'

@@ -13,6 +13,13 @@ const POLICY_FIELDS = [
   "pageLimit", "pageNotes", "refsCount", "appendixRule", "appendix", "blind", "rebuttal", "arxivAllowed", "arxiv", "ai", "other",
 ];
 
+// Conference rankings. null = not ranked by that list.
+// CCF: China Computer Federation list. CORE: ICORE (portal.core.edu.au/conf-ranks).
+const RANK_ALLOWED_VALUES = {
+  ccf: ["A", "B", "C", null],
+  core: ["A*", "A", "B", "C", "National", null],
+};
+
 // Policy fields the site filters on, and the values each one may have (null = unknown).
 const POLICY_ALLOWED_VALUES = {
   refsCount: [true, false, null],
@@ -106,6 +113,13 @@ function findProblems(conference, file, categories) {
     }
   }
 
+  for (const [list, allowedValues] of Object.entries(RANK_ALLOWED_VALUES)) {
+    const value = conference.rank[list];
+    if (!allowedValues.includes(value)) {
+      problems.push(`rank.${list} must be one of ${allowedValues.map(String).join(", ")} (got "${value}")`);
+    }
+  }
+
   const timezone = conference.deadlineTimezone;
   if (timezone !== null && !/^(AoE|UTC([+-]\d{1,2}(:\d{2})?)?)$/.test(timezone)) {
     problems.push(`deadlineTimezone must be AoE, UTC, or an offset like UTC-4 or UTC+5:30 (got "${timezone}")`);
@@ -140,6 +154,10 @@ export default function () {
       // Time of day of the deadlines in that time zone. Almost always 23:59.
       deadlineTime: raw.deadlineTime ?? "23:59",
       notes: raw.notes ?? null,
+      rank: {
+        ccf: raw.rank?.ccf ?? null,
+        core: raw.rank?.core ?? null,
+      },
       policy: {},
     };
     for (const field of DATE_FIELDS) {

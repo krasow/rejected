@@ -5,6 +5,9 @@ cfp: https://sca27.sc-asia.org/submit/call-for-papers/
 categories:
   - hpc
   - parallel
+rank:
+  ccf: null
+  core: 'C'
 estimated: false
 basedOn: null
 abstract: '2026-10-26'

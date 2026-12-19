@@ -7,6 +7,9 @@ categories:
   - arch
   - parallel
   - compilers
+rank:
+  ccf: 'B'
+  core: 'A'
 estimated: false
 basedOn: null
 abstract: '2026-12-01'

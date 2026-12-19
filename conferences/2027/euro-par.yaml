@@ -6,6 +6,9 @@ categories:
   - parallel
   - distributed
   - hpc
+rank:
+  ccf: 'B'
+  core: 'B'
 estimated: true
 basedOn: Euro-Par 2026 (abstract Feb 27, paper Mar 6 → extended Mar 13)
 abstract: '2027-02-27'

@@ -6,6 +6,9 @@ categories:
   - os
   - distributed
   - storage
+rank:
+  ccf: 'A'
+  core: 'A*'
 estimated: true
 basedOn: SOSP 2026 (abstract Mar 26, paper Apr 1, notification Jul 3)
 abstract: '2027-03-26'

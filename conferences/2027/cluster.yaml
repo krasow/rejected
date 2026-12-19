@@ -7,6 +7,9 @@ categories:
   - distributed
   - parallel
   - storage
+rank:
+  ccf: 'B'
+  core: 'C'
 estimated: true
 basedOn: Cluster 2026 (abstract Apr 23, paper Apr 30 — both later extended a week)
 abstract: '2027-04-23'

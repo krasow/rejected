@@ -5,6 +5,9 @@ cfp: https://acmsocc.org/2026/papers.html
 categories:
   - cloud
   - distributed
+rank:
+  ccf: 'B'
+  core: null
 estimated: true
 basedOn: SoCC 2026 round 1 (abstract Feb 6, paper Feb 13)
 abstract: '2027-02-06'

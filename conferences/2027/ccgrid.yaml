@@ -6,6 +6,9 @@ categories:
   - distributed
   - cloud
   - hpc
+rank:
+  ccf: 'C'
+  core: 'B'
 estimated: false
 basedOn: null
 abstract: '2026-12-01'

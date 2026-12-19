@@ -21,6 +21,9 @@ cycle: Spring                   # optional, for multi-deadline venues
 full: International Conference for High Performance Computing, ...   # required
 cfp: https://...
 categories: [hpc, parallel]     # required, from categories.yaml; the first counts double for relevance
+rank:
+  ccf: 'A'                      # A | B | C | null (not ranked)
+  core: 'A'                     # ICORE: A* | A | B | C | National | null
 estimated: false                # true = CFP not out, dates guessed
 basedOn: null                   # required if estimated, e.g. "SC26 (paper Apr 8)"
 

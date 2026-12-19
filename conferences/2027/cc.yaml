@@ -4,6 +4,9 @@ full: ACM SIGPLAN International Conference on Compiler Construction
 cfp: https://conf.researchr.org/track/CC-2027/CC-2027-research-papers
 categories:
   - compilers
+rank:
+  ccf: 'B'
+  core: 'B'
 estimated: false
 basedOn: null
 abstract: null

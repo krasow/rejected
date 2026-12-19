@@ -5,6 +5,9 @@ cfp: https://icdcs2027.icdcs.org/calls/call-for-research-papers/
 categories:
   - distributed
   - networking
+rank:
+  ccf: 'B'
+  core: 'A'
 estimated: false
 basedOn: null
 abstract: '2027-01-06'

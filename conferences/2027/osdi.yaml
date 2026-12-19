@@ -7,6 +7,9 @@ categories:
   - distributed
   - storage
   - cloud
+rank:
+  ccf: 'A'
+  core: 'A*'
 estimated: false
 basedOn: null
 abstract: '2026-12-01'

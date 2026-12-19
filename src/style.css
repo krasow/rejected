@@ -140,3 +140,5 @@ tr.policy-row td { background: var(--pico-card-sectioning-background-color) !imp
 
 .chain-summary { font-size: .85rem; margin: 0 0 .75rem; }
 .chain-summary small { color: var(--pico-muted-color); }
+.ranks { margin-left: .35rem; white-space: nowrap; }
+.rank { font-size: .65rem; font-weight: 600; border: 1px solid var(--pico-muted-border-color); border-radius: 3px; padding: 0 .25rem; margin-right: .2rem; color: var(--pico-muted-color); }

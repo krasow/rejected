@@ -6,6 +6,9 @@ categories:
   - hpc
   - parallel
   - distributed
+rank:
+  ccf: 'C'
+  core: 'National'
 estimated: true
 basedOn: HiPC 2026 (Bengaluru)
 abstract: '2027-07-01'
