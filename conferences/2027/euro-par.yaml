@@ -1,6 +1,6 @@
-short: Euro-Par
+name: Euro-Par
 year: 2027
-full: International European Conference on Parallel and Distributed Computing
+fullName: International European Conference on Parallel and Distributed Computing
 cfp: https://2027.euro-par.org/
 categories:
   - parallel
@@ -11,9 +11,8 @@ rank:
   core: 'B'
 estimated: true
 basedOn: Euro-Par 2026 (abstract Feb 27, paper Mar 6 → extended Mar 13)
-abstract: '2027-02-27'
-paper: '2027-03-06'
-deadlineTimezone: null
+abstractDeadline: '2027-02-27'
+paperDeadline: '2027-03-06'
 notification: '2027-04-30'
 confStart: '2027-08-23'
 confEnd: '2027-08-27'
@@ -21,12 +20,7 @@ location: Groningen, Netherlands
 policy:
   pageLimit: 14
   pageNotes: 14 hard limit (12 recommended), including references; Springer LNCS single-column, so not comparable to 2-col limits
-  refsCount: true
-  appendixRule: null
-  appendix: null
+  refsInLimit: true
   blind: single
-  rebuttal: null
-  arxivAllowed: null
-  arxiv: null
-  ai: Only to improve grammar and style, not to generate content
+  aiNotes: Only to improve grammar and style, not to generate content
   other: Double-blind is optional. Separate artifact evaluation call. Usually extends deadline ~1 week.

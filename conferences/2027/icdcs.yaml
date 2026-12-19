@@ -1,6 +1,6 @@
-short: ICDCS
+name: ICDCS
 year: 2027
-full: IEEE International Conference on Distributed Computing Systems
+fullName: IEEE International Conference on Distributed Computing Systems
 cfp: https://icdcs2027.icdcs.org/calls/call-for-research-papers/
 categories:
   - distributed
@@ -8,10 +8,8 @@ categories:
 rank:
   ccf: 'B'
   core: 'A'
-estimated: false
-basedOn: null
-abstract: '2027-01-06'
-paper: '2027-01-13'
+abstractDeadline: '2027-01-06'
+paperDeadline: '2027-01-13'
 deadlineTimezone: AoE
 notification: '2027-04-18'
 confStart: '2027-07-05'
@@ -20,14 +18,14 @@ location: Melbourne, Australia
 policy:
   pageLimit: 11
   pageNotes: Including references and appendices
-  refsCount: true
-  appendixRule: counts
-  appendix: Counted within the 11 pages
+  refsInLimit: true
+  appendix: counts
+  appendixNotes: Counted within the 11 pages
   blind: double
   rebuttal: false
   arxivAllowed: true
-  arxiv: Allowed, may share title and abstract
-  ai: Allowed if disclosed in a 'Use of AI Disclosure' section (counts toward pages)
+  arxivNotes: Allowed, may share title and abstract
+  aiNotes: Allowed if disclosed in a 'Use of AI Disclosure' section (counts toward pages)
   other: >-
     No extensions. Max 5 papers/author. Early rejection Mar 11. Pure ML/crypto/networking papers
     desk-rejected.

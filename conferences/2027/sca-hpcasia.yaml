@@ -1,17 +1,14 @@
-short: SCA/HPCAsia
+name: SCA/HPCAsia
 year: 2027
-full: SupercomputingAsia / Intl. Conference on High Performance Computing in Asia-Pacific Region
+fullName: SupercomputingAsia / Intl. Conference on High Performance Computing in Asia-Pacific Region
 cfp: https://sca27.sc-asia.org/submit/call-for-papers/
 categories:
   - hpc
   - parallel
 rank:
-  ccf: null
   core: 'C'
-estimated: false
-basedOn: null
-abstract: '2026-10-26'
-paper: '2026-10-28'
+abstractDeadline: '2026-10-26'
+paperDeadline: '2026-10-28'
 deadlineTimezone: AoE
 notification: '2026-12-11'
 confStart: '2027-03-01'
@@ -20,12 +17,8 @@ location: Singapore
 policy:
   pageLimit: 18
   pageNotes: Including references, ACM single-column (not comparable to 2-col limits)
-  refsCount: true
-  appendixRule: null
-  appendix: null
+  refsInLimit: true
   blind: double
   rebuttal: false
-  arxivAllowed: null
-  arxiv: null
-  ai: Not stated in the CFP
+  aiNotes: Not stated in the CFP
   other: One-pass review; APC covered by organizers.

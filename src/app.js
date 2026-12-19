@@ -25,7 +25,7 @@ const POLICY_FILTERS = [
     options: [{ value: true, label: "Allowed" }, { value: false, label: "Not allowed" }],
   },
   {
-    field: "appendixRule",
+    field: "appendix",
     label: "Appendix",
     options: [
       { value: "outside-limit", label: "Outside page limit" },
@@ -34,7 +34,7 @@ const POLICY_FILTERS = [
     ],
   },
   {
-    field: "refsCount",
+    field: "refsInLimit",
     label: "References",
     options: [{ value: false, label: "Don't count toward limit" }, { value: true, label: "Count toward limit" }],
   },
@@ -180,9 +180,9 @@ function prepareConference(raw) {
   const cycleSuffix = raw.cycle ? "-" + raw.cycle.replaceAll(" ", "") : "";
   return {
     ...raw,
-    id: `${raw.short}-${raw.year}${cycleSuffix}`,
-    abstractDate: parseDate(raw.abstract),
-    paperDate: parseDate(raw.paper),
+    id: `${raw.name}-${raw.year}${cycleSuffix}`,
+    abstractDate: parseDate(raw.abstractDeadline),
+    paperDate: parseDate(raw.paperDeadline),
     notificationDate: parseDate(raw.notification),
     conferenceStart: parseDate(raw.confStart),
     conferenceEnd: parseDate(raw.confEnd || raw.confStart),
@@ -194,7 +194,7 @@ const conferences = CONFERENCES.map(prepareConference);
 // e.g. "SPAA '27 · Cycle 2"
 function displayName(conference) {
   const shortYear = String(conference.year).slice(2);
-  let name = `${conference.short} '${shortYear}`;
+  let name = `${conference.name} '${shortYear}`;
   if (conference.cycle) {
     name += ` · ${conference.cycle}`;
   }
@@ -210,11 +210,11 @@ function firstDeadline(conference) {
 function listUniqueVenues() {
   const venuesByName = new Map();
   for (const conference of conferences) {
-    if (!venuesByName.has(conference.short)) {
-      venuesByName.set(conference.short, conference);
+    if (!venuesByName.has(conference.name)) {
+      venuesByName.set(conference.name, conference);
     }
   }
-  return [...venuesByName.values()].sort((a, b) => a.short.localeCompare(b.short));
+  return [...venuesByName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 const venues = listUniqueVenues();
@@ -273,7 +273,12 @@ function settingsFromStorage() {
   loaded.timelineConferenceIds = saved.timelineConferenceIds ? new Set(saved.timelineConferenceIds) : null;
   loaded.deadlineFrom = saved.deadlineFrom ?? "";
   loaded.deadlineTo = saved.deadlineTo ?? "";
-  loaded.policyFilters = saved.policyFilters ?? {};
+  // Keep only filters that still exist (field names can change between versions).
+  for (const filter of POLICY_FILTERS) {
+    if (saved.policyFilters && filter.field in saved.policyFilters) {
+      loaded.policyFilters[filter.field] = saved.policyFilters[filter.field];
+    }
+  }
   loaded.includeUnknownPolicies = saved.includeUnknownPolicies ?? false;
   loaded.minimumRanks = saved.minimumRanks ?? {};
   return loaded;
@@ -307,8 +312,8 @@ function saveSettings() {
 // URL parameter name for each policy filter field.
 const POLICY_FILTER_PARAMS = {
   arxivAllowed: "arxiv",
-  appendixRule: "appendix",
-  refsCount: "refs",
+  appendix: "appendix",
+  refsInLimit: "refs",
   blind: "review",
   rebuttal: "rebuttal",
 };
@@ -442,11 +447,11 @@ const settings = loadSettings();
 // -----------------------------------------------------------------------------
 
 function getRejectedVenue() {
-  return venues.find((venue) => venue.short === settings.rejectedVenue) || null;
+  return venues.find((venue) => venue.name === settings.rejectedVenue) || null;
 }
 
 function isRejectedVenue(conference) {
-  return conference.short === settings.rejectedVenue;
+  return conference.name === settings.rejectedVenue;
 }
 
 // How well a conference covers the topics of the one that rejected you, from 0 to 1.
@@ -517,7 +522,7 @@ function matchesFilters(conference) {
   }
 
   if (settings.searchText) {
-    const searchableText = [conference.short, conference.full, conference.location, conference.cycle, ...conference.categories]
+    const searchableText = [conference.name, conference.fullName, conference.location, conference.cycle, ...conference.categories]
       .join(" ")
       .toLowerCase();
     if (!searchableText.includes(settings.searchText)) {
@@ -532,10 +537,10 @@ function matchesFilters(conference) {
   }
 
   // Paper deadline range. Dates are "YYYY-MM-DD" strings, so they compare correctly as text.
-  if (settings.deadlineFrom && conference.paper < settings.deadlineFrom) {
+  if (settings.deadlineFrom && conference.paperDeadline < settings.deadlineFrom) {
     return false;
   }
-  if (settings.deadlineTo && conference.paper > settings.deadlineTo) {
+  if (settings.deadlineTo && conference.paperDeadline > settings.deadlineTo) {
     return false;
   }
 
@@ -606,7 +611,7 @@ const SORTERS = {
   },
 
   name(a, b) {
-    return a.short.localeCompare(b.short) || a.paperDate - b.paperDate;
+    return a.name.localeCompare(b.name) || a.paperDate - b.paperDate;
   },
 };
 
@@ -762,7 +767,7 @@ function getTimelineConferenceIds() {
 
 function setUpControls() {
   const venueOptions = venues.map(
-    (venue) => `<option value="${escapeHtml(venue.short)}">${escapeHtml(venue.short)} — ${escapeHtml(venue.full)}</option>`
+    (venue) => `<option value="${escapeHtml(venue.name)}">${escapeHtml(venue.name)} — ${escapeHtml(venue.fullName)}</option>`
   );
   element("rejected").innerHTML = `<option value="">— pick a venue —</option>` + venueOptions.join("");
 
@@ -1000,7 +1005,7 @@ function renderCategoryButtons() {
     if (isRejectedVenueCategory) {
       classes.push("match");
     }
-    const tooltip = isRejectedVenueCategory ? `a category of ${rejectedVenue.short}` : "";
+    const tooltip = isRejectedVenueCategory ? `a category of ${rejectedVenue.name}` : "";
     buttons.push(
       `<button type="button" class="${classes.join(" ")}" data-category="${key}" title="${tooltip}">${escapeHtml(name)}</button>`
     );
@@ -1069,7 +1074,7 @@ function conferenceRow(conference, isOnTimeline) {
 
 // Small "23:59 AoE" under the paper deadline; hover shows it in your own time.
 function deadlineTimeNote(conference) {
-  const moment = deadlineMoment(conference, conference.paper);
+  const moment = deadlineMoment(conference, conference.paperDeadline);
   if (!moment) {
     return "";
   }
@@ -1104,7 +1109,7 @@ function nameCell(conference) {
 
   return `
     <strong>${title}</strong>${estimatedBadge}${rankBadges(conference)}
-    <span class="full">${escapeHtml(conference.full)}</span>
+    <span class="full">${escapeHtml(conference.fullName)}</span>
     <span class="tagrow">${categoryTags}</span>`;
 }
 
@@ -1160,9 +1165,9 @@ function pageLimitCell(conference) {
     return "—";
   }
   let references = "";
-  if (policy.refsCount === true) {
+  if (policy.refsInLimit === true) {
     references = "incl. refs";
-  } else if (policy.refsCount === false) {
+  } else if (policy.refsInLimit === false) {
     references = "+ refs";
   }
   return `<span class="pages" title="${escapeHtml(policy.pageNotes || "")}">${policy.pageLimit}</span><br><small>${references}</small>`;
@@ -1192,12 +1197,12 @@ function policyRow(conference) {
 
   const items = [
     policyItem("Page limit", withSummary(policy.pageLimit ? `${policy.pageLimit} pages` : null, policy.pageNotes)),
-    policyItem("References count toward limit?", yesNo(policy.refsCount)),
-    policyItem("Appendix", withSummary(appendixRuleLabel(policy.appendixRule), policy.appendix)),
+    policyItem("References count toward limit?", yesNo(policy.refsInLimit)),
+    policyItem("Appendix", withSummary(appendixLabel(policy.appendix), policy.appendixNotes)),
     policyItem("Review", escapeHtml(reviewText)),
     policyItem("Deadline time", deadlineTimeDetails(conference)),
-    policyItem("arXiv / preprints", withSummary(allowedLabel(policy.arxivAllowed), policy.arxiv)),
-    policyItem("Generative-AI policy", escapeHtml(policy.ai)),
+    policyItem("arXiv / preprints", withSummary(allowedLabel(policy.arxivAllowed), policy.arxivNotes)),
+    policyItem("Generative-AI policy", escapeHtml(policy.aiNotes)),
   ];
   if (policy.other) {
     items.push(policyItem("Other", escapeHtml(policy.other), true));
@@ -1241,7 +1246,7 @@ function allowedLabel(value) {
   return null;
 }
 
-function appendixRuleLabel(rule) {
+function appendixLabel(rule) {
   const labels = {
     "outside-limit": "Outside page limit",
     "counts": "Counts toward page limit",
@@ -1251,7 +1256,7 @@ function appendixRuleLabel(rule) {
 }
 
 function deadlineTimeDetails(conference) {
-  const moment = deadlineMoment(conference, conference.paper);
+  const moment = deadlineMoment(conference, conference.paperDeadline);
   if (!moment) {
     return "Unknown, so check the CFP (usually 23:59 AoE)";
   }
@@ -1437,11 +1442,11 @@ function timelineRow(conference, isRejectedEdition, positionPercent, chainStep) 
   }
 
   const reviewTooltip = `Under review: ${formatDate(conference.paperDate)} → ${formatDate(conference.notificationDate)}${guessNote}`;
-  const conferenceTooltip = `${conference.short}: ${conferenceDatesText(conference)} · ${conference.location || ""}${guessNote}`;
+  const conferenceTooltip = `${conference.name}: ${conferenceDatesText(conference)} · ${conference.location || ""}${guessNote}`;
 
   return `
     <div class="${rowClasses.join(" ")}">
-      <div class="name" title="${escapeHtml(conference.full)}">${label}</div>
+      <div class="name" title="${escapeHtml(conference.fullName)}">${label}</div>
       <div class="track">
         ${bar("rev", conference.paperDate, conference.notificationDate, reviewTooltip)}
         ${bar("conf", conference.conferenceStart, conference.conferenceEnd, conferenceTooltip)}

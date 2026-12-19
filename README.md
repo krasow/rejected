@@ -12,41 +12,43 @@ npm run build    # static site in _site/
 
 ## Adding or fixing a conference
 
-Each conference edition is one file: `conferences/<year>/<name>.yaml`. The year is the edition's year (SC '27 goes in `2027/`). The build validates every file, and CI runs it on each PR.
+Each conference edition is one file: `conferences/<year>/<name>.yaml`. The year is the edition's year (SC '27 goes in `2027/`). Only five fields are required. Leave out anything you don't know: it counts as unknown. The build validates every file, rejects misspelled field names, and CI runs it on each PR.
 
 ```yaml
-short: SC                       # required
+name: SC                        # required
+fullName: International Conference for High Performance Computing, ...   # required
 year: 2027                      # required, must match the folder
-cycle: Spring                   # optional, for multi-deadline venues
-full: International Conference for High Performance Computing, ...   # required
+cycle: Spring                   # for multi-deadline venues
 cfp: https://...
 categories: [hpc, parallel]     # required, from categories.yaml; the first counts double for relevance
 rank:
-  ccf: 'A'                      # A | B | C | null. Only from the 2026 (7th ed.) PDF on ccf.org.cn/Academic_Evaluation/home (the per-category pages still show 2022)
-  core: 'A'                     # A* | A | B | C | 'National: <country>' | 'National/Regional' | null. Only from portal.core.edu.au (ICORE2026)
-estimated: false                # true = CFP not out, dates guessed
-basedOn: null                   # required if estimated, e.g. "SC26 (paper Apr 8)"
+  ccf: A                        # A | B | C. Only from the 2026 (7th ed.) PDF on ccf.org.cn/Academic_Evaluation/home (the per-category pages still show 2022)
+  core: A                       # A* | A | B | C | 'National: <country>' | 'National/Regional'. Only from portal.core.edu.au (ICORE2026)
+estimated: true                 # CFP not out yet, dates guessed (default false)
+basedOn: SC26 (paper Apr 8)     # required if estimated
 
-abstract: 2027-03-25            # dates are YYYY-MM-DD, null if unknown
-paper: 2027-04-01               # required
-deadlineTimezone: AoE           # AoE | UTC | UTC-4 | UTC+5:30 ... null if unknown
-deadlineTime: "23:59"           # optional, defaults to 23:59
+abstractDeadline: 2027-03-25    # dates are YYYY-MM-DD
+paperDeadline: 2027-04-01       # required
+deadlineTimezone: AoE           # AoE | UTC | UTC-4 | UTC+5:30 ...
+deadlineTime: "23:59"           # default 23:59
 notification: 2027-07-01
 confStart: 2027-11-14
 confEnd: 2027-11-19
 location: Denver, CO, USA
 
-policy:                         # null = unknown
-  pageLimit: 10                 # whole number: submission page limit (used for sorting)
-  pageNotes: IEEE 2-col; +1 page camera-ready   # free-text details
-  refsCount: false              # true | false (references count toward the page limit)
-  appendixRule: outside-limit   # outside-limit | counts | not-allowed
+policy:
+  # Fixed values, used by the filters:
+  pageLimit: 10                 # whole number of pages
+  refsInLimit: false            # true = references count toward the page limit
+  appendix: outside-limit       # outside-limit | counts | not-allowed
   blind: double                 # double | single
   rebuttal: true                # true | false
   arxivAllowed: true            # true | false
-  appendix: ...                 # free-text details for the policies panel
-  arxiv: ...
-  ai: ...
+  # Free text, shown in the policies panel:
+  pageNotes: IEEE 2-col; +1 page camera-ready
+  appendixNotes: ...
+  arxivNotes: ...
+  aiNotes: ...
   other: ...
 
 notes: Anything uncertain.

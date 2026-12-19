@@ -7,10 +7,20 @@ import path from "node:path";
 import * as yaml from "js-yaml";
 
 const CONFERENCES_DIR = "conferences";
-const DATE_FIELDS = ["abstract", "paper", "notification", "confStart", "confEnd"];
-const REQUIRED_FIELDS = ["short", "year", "full", "categories", "paper"];
+// Every field is optional except REQUIRED_FIELDS. Leave a field out when it is
+// unknown: it becomes null. Unknown field names fail the build (catches typos).
+const DATE_FIELDS = ["abstractDeadline", "paperDeadline", "notification", "confStart", "confEnd"];
+const REQUIRED_FIELDS = ["name", "year", "fullName", "categories", "paperDeadline"];
+const TOP_LEVEL_FIELDS = [
+  "name", "fullName", "year", "cycle", "cfp", "categories", "rank", "estimated", "basedOn",
+  ...DATE_FIELDS, "deadlineTimezone", "deadlineTime", "location", "policy", "notes",
+];
+const RANK_FIELDS = ["ccf", "core"];
+// Fields ending in "Notes" (and "other") are free text for the policies panel.
+// The rest have fixed values and drive the filters.
 const POLICY_FIELDS = [
-  "pageLimit", "pageNotes", "refsCount", "appendixRule", "appendix", "blind", "rebuttal", "arxivAllowed", "arxiv", "ai", "other",
+  "pageLimit", "pageNotes", "refsInLimit", "appendix", "appendixNotes", "blind", "rebuttal",
+  "arxivAllowed", "arxivNotes", "aiNotes", "other",
 ];
 
 // Conference rankings. null = not ranked by that list.
@@ -22,10 +32,10 @@ const RANK_ALLOWED_VALUES = {
 
 // Policy fields the site filters on, and the values each one may have (null = unknown).
 const POLICY_ALLOWED_VALUES = {
-  refsCount: [true, false, null],
+  refsInLimit: [true, false, null],
   rebuttal: [true, false, null],
   arxivAllowed: [true, false, null],
-  appendixRule: ["outside-limit", "counts", "not-allowed", null],
+  appendix: ["outside-limit", "counts", "not-allowed", null],
   blind: ["double", "single", null],
 };
 
@@ -60,8 +70,19 @@ function normalizeDate(value) {
 }
 
 // Returns a list of problems with one conference (empty list = all good).
-function findProblems(conference, file, categories) {
+function findProblems(conference, raw, file, categories) {
   const problems = [];
+
+  const unknownField = (allowed, value, prefix) => {
+    for (const field of Object.keys(value ?? {})) {
+      if (!allowed.includes(field)) {
+        problems.push(`unknown field "${prefix}${field}" (allowed: ${allowed.join(", ")})`);
+      }
+    }
+  };
+  unknownField(TOP_LEVEL_FIELDS, raw, "");
+  unknownField(RANK_FIELDS, raw.rank, "rank.");
+  unknownField(POLICY_FIELDS, raw.policy, "policy.");
 
   for (const field of REQUIRED_FIELDS) {
     if (conference[field] === undefined || conference[field] === null || conference[field] === "") {
@@ -84,10 +105,10 @@ function findProblems(conference, file, categories) {
     }
   }
 
-  if (conference.abstract && conference.paper && conference.abstract > conference.paper) {
+  if (conference.abstractDeadline && conference.paperDeadline && conference.abstractDeadline > conference.paperDeadline) {
     problems.push(`abstract deadline is after the paper deadline`);
   }
-  if (conference.notification && conference.paper && conference.notification < conference.paper) {
+  if (conference.notification && conference.paperDeadline && conference.notification < conference.paperDeadline) {
     problems.push(`notification is before the paper deadline`);
   }
 
@@ -169,7 +190,7 @@ export default function () {
       conference.policy[field] = raw.policy?.[field] ?? null;
     }
 
-    const problems = findProblems(conference, file, categories);
+    const problems = findProblems(conference, raw, file, categories);
     for (const problem of problems) {
       allProblems.push(`  ${file}: ${problem}`);
     }

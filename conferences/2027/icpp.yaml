@@ -1,6 +1,6 @@
-short: ICPP
+name: ICPP
 year: 2027
-full: International Conference on Parallel Processing
+fullName: International Conference on Parallel Processing
 cfp: https://icpp2027.github.io/
 categories:
   - parallel
@@ -12,8 +12,8 @@ rank:
   core: 'B'
 estimated: true
 basedOn: ICPP 2026 (abstract Apr 24, paper May 1, notification Jun 30)
-abstract: '2027-04-24'
-paper: '2027-05-01'
+abstractDeadline: '2027-04-24'
+paperDeadline: '2027-05-01'
 deadlineTimezone: AoE
 notification: '2027-06-30'
 confStart: '2027-09-13'
@@ -22,14 +22,10 @@ location: Sapporo, Japan
 policy:
   pageLimit: 10
   pageNotes: Including references, ACM sigconf; 11 camera-ready
-  refsCount: true
-  appendixRule: null
-  appendix: Not addressed; counts toward limit in camera-ready
+  refsInLimit: true
+  appendixNotes: Not addressed; counts toward limit in camera-ready
   blind: double
-  rebuttal: null
-  arxivAllowed: null
-  arxiv: null
-  ai: Not stated in the CFP
+  aiNotes: Not stated in the CFP
   other: >-
     Tracks: Algorithms, Applications, Architecture, Multidisciplinary, Performance, Software,
     Quantum.

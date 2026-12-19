@@ -1,6 +1,6 @@
-short: HiPC
+name: HiPC
 year: 2027
-full: IEEE International Conference on High Performance Computing, Data, and Analytics
+fullName: IEEE International Conference on High Performance Computing, Data, and Analytics
 cfp: https://hipc.org/papers/
 categories:
   - hpc
@@ -11,8 +11,8 @@ rank:
   core: 'National: India'
 estimated: true
 basedOn: HiPC 2026 (Bengaluru)
-abstract: '2027-07-01'
-paper: '2027-07-08'
+abstractDeadline: '2027-07-01'
+paperDeadline: '2027-07-08'
 deadlineTimezone: AoE
 notification: '2027-09-18'
 confStart: '2027-12-16'
@@ -21,12 +21,10 @@ location: India (TBA)
 policy:
   pageLimit: 10
   pageNotes: Including references, IEEE 2-col
-  refsCount: true
-  appendixRule: null
-  appendix: null
+  refsInLimit: true
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: Allowed; different title, no updates during review
-  ai: Language polishing OK; AI-generated text disclosed in acknowledgments
+  arxivNotes: Allowed; different title, no updates during review
+  aiNotes: Language polishing OK; AI-generated text disclosed in acknowledgments
   other: Shepherding round; up to 2 extra pages purchasable; JPDC special issue.

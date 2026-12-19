@@ -1,6 +1,6 @@
-short: CLUSTER
+name: CLUSTER
 year: 2027
-full: IEEE International Conference on Cluster Computing
+fullName: IEEE International Conference on Cluster Computing
 cfp: https://clustercomp.org/2027/
 categories:
   - hpc
@@ -12,9 +12,8 @@ rank:
   core: 'C'
 estimated: true
 basedOn: Cluster 2026 (abstract Apr 23, paper Apr 30 — both later extended a week)
-abstract: '2027-04-23'
-paper: '2027-04-30'
-deadlineTimezone: null
+abstractDeadline: '2027-04-23'
+paperDeadline: '2027-04-30'
 notification: '2027-07-05'
 confStart: '2027-09-21'
 confEnd: '2027-09-24'
@@ -22,13 +21,9 @@ location: Rennes, France
 policy:
   pageLimit: 10
   pageNotes: IEEE 2-col
-  refsCount: false
-  appendixRule: null
-  appendix: null
+  refsInLimit: false
   blind: double
   rebuttal: true
-  arxivAllowed: null
-  arxiv: null
-  ai: 'IEEE policy: disclose AI-generated content in acknowledgments'
+  aiNotes: 'IEEE policy: disclose AI-generated content in acknowledgments'
   other: In-person presentation required for proceedings.
 notes: Venue and dates confirmed; deadlines not yet posted.

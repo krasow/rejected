@@ -1,7 +1,7 @@
-short: Middleware
+name: Middleware
 year: 2027
 cycle: Summer
-full: ACM/IFIP International Middleware Conference
+fullName: ACM/IFIP International Middleware Conference
 cfp: https://middleware-conf.github.io/2027/call-for-papers/
 categories:
   - distributed
@@ -9,11 +9,8 @@ categories:
 rank:
   ccf: 'B'
   core: 'A'
-estimated: false
-basedOn: null
-abstract: '2027-05-28'
-paper: '2027-06-04'
-deadlineTimezone: null
+abstractDeadline: '2027-05-28'
+paperDeadline: '2027-06-04'
 notification: '2027-09-13'
 confStart: '2027-12-13'
 confEnd: '2027-12-17'
@@ -21,14 +18,14 @@ location: Kyoto, Japan
 policy:
   pageLimit: 12
   pageNotes: Big Ideas papers 6 pages
-  refsCount: false
-  appendixRule: counts
-  appendix: Counts toward the page limit
+  refsInLimit: false
+  appendix: counts
+  appendixNotes: Counts toward the page limit
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: Allowed; avoid wide advertising, use a different name
-  ai: ACM policy; substantial use needs a 'Generative AI Usage' section (not counted)
+  arxivNotes: Allowed; avoid wide advertising, use a different name
+  aiNotes: ACM policy; substantial use needs a 'Generative AI Usage' section (not counted)
   other: >-
     Minor/major revision decisions. Rejected paper can't be resubmitted for 1 year. Winter cycle was
     Dec 4, 2026.

@@ -1,6 +1,6 @@
-short: ICS
+name: ICS
 year: 2027
-full: ACM International Conference on Supercomputing
+fullName: ACM International Conference on Supercomputing
 cfp: https://klab-ai3.github.io/ics2027/calls-cfp.html
 categories:
   - hpc
@@ -10,10 +10,8 @@ categories:
 rank:
   ccf: 'B'
   core: 'A'
-estimated: false
-basedOn: null
-abstract: '2026-12-01'
-paper: '2026-12-07'
+abstractDeadline: '2026-12-01'
+paperDeadline: '2026-12-07'
 deadlineTimezone: AoE
 notification: '2027-03-12'
 confStart: '2027-06-05'
@@ -22,12 +20,12 @@ location: Atlanta, GA, USA (FCRC)
 policy:
   pageLimit: 11
   pageNotes: ACM 2-col
-  refsCount: false
-  appendixRule: not-allowed
-  appendix: Not allowed
+  refsInLimit: false
+  appendix: not-allowed
+  appendixNotes: Not allowed
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: Allowed; minimize de-anonymization risk
-  ai: ACM policy on generative-AI use and disclosure
+  arxivNotes: Allowed; minimize de-anonymization risk
+  aiNotes: ACM policy on generative-AI use and disclosure
   other: Single cycle in 2027. Early reject Feb 11, then Author Revision Window Feb 11–23.

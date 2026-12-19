@@ -1,6 +1,6 @@
-short: ATC
+name: ATC
 year: 2027
-full: ACM SIGOPS Annual Technical Conference (formerly USENIX ATC)
+fullName: ACM SIGOPS Annual Technical Conference (formerly USENIX ATC)
 cfp: https://atc.sigops.org/2027/call-for-papers/
 categories:
   - os
@@ -10,10 +10,7 @@ categories:
 rank:
   ccf: 'A'
   core: 'A'
-estimated: false
-basedOn: null
-abstract: null
-paper: '2027-01-19'
+paperDeadline: '2027-01-19'
 deadlineTimezone: AoE
 notification: '2027-04-27'
 confStart: '2027-06-28'
@@ -22,14 +19,14 @@ location: Rennes, France
 policy:
   pageLimit: 12
   pageNotes: Long papers; short papers 6 pages
-  refsCount: false
-  appendixRule: counts
-  appendix: Optional, but inside the page limit (limit excludes only references)
+  refsInLimit: false
+  appendix: counts
+  appendixNotes: Optional, but inside the page limit (limit excludes only references)
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: arXiv, tech reports, talks explicitly allowed
-  ai: Papers entirely/substantively AI-generated not allowed; attest in HotCRP
+  arxivNotes: arXiv, tech reports, talks explicitly allowed
+  aiNotes: Papers entirely/substantively AI-generated not allowed; attest in HotCRP
   other: >-
     Author response Apr 3–5. First review round judges only the first two pages. New in 2027: at
     most 2 submissions per author. No deadline extensions.

@@ -1,7 +1,7 @@
-short: SPAA
+name: SPAA
 year: 2027
 cycle: Cycle 2
-full: ACM Symposium on Parallelism in Algorithms and Architectures
+fullName: ACM Symposium on Parallelism in Algorithms and Architectures
 cfp: https://spaa.acm.org/?p=1424
 categories:
   - theory
@@ -10,10 +10,8 @@ categories:
 rank:
   ccf: 'B'
   core: 'B'
-estimated: false
-basedOn: null
-abstract: '2027-01-22'
-paper: '2027-01-29'
+abstractDeadline: '2027-01-22'
+paperDeadline: '2027-01-29'
 deadlineTimezone: AoE
 notification: '2027-04-10'
 confStart: '2027-06-05'
@@ -22,12 +20,12 @@ location: Atlanta, GA, USA (FCRC)
 policy:
   pageLimit: 10
   pageNotes: ACM sigconf, excluding title page, bibliography and appendix
-  refsCount: false
-  appendixRule: outside-limit
-  appendix: Clearly marked appendix, not counted; reviewers read it at their discretion
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: Clearly marked appendix, not counted; reviewers read it at their discretion
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: Allowed; disseminate as usual
-  ai: Allowed, but must be fully disclosed in the Acknowledgments (not counted in the 10 pages)
+  arxivNotes: Allowed; disseminate as usual
+  aiNotes: Allowed, but must be fully disclosed in the Acknowledgments (not counted in the 10 pages)
   other: Lightweight double-blind. Rebuttal Mar 22–24. Cycle 1 was Sep 25, 2026.

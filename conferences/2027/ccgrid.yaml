@@ -1,6 +1,6 @@
-short: CCGrid
+name: CCGrid
 year: 2027
-full: IEEE/ACM International Symposium on Cluster, Cloud and Internet Computing
+fullName: IEEE/ACM International Symposium on Cluster, Cloud and Internet Computing
 cfp: https://hpcclab.org/?page_id=1886
 categories:
   - distributed
@@ -9,10 +9,8 @@ categories:
 rank:
   ccf: 'C'
   core: 'B'
-estimated: false
-basedOn: null
-abstract: '2026-12-01'
-paper: '2026-12-08'
+abstractDeadline: '2026-12-01'
+paperDeadline: '2026-12-08'
 deadlineTimezone: AoE
 notification: '2027-02-01'
 confStart: '2027-05-24'
@@ -21,13 +19,10 @@ location: Dallas–Fort Worth, TX, USA
 policy:
   pageLimit: 10
   pageNotes: Including references, IEEE 2-col
-  refsCount: true
-  appendixRule: null
-  appendix: null
+  refsInLimit: true
   blind: double
   rebuttal: false
-  arxivAllowed: null
-  arxiv: Not stated in the CFP or the manuscript instructions
-  ai: 'IEEE policy: disclose AI-generated content in acknowledgments'
+  arxivNotes: Not stated in the CFP or the manuscript instructions
+  aiNotes: 'IEEE policy: disclose AI-generated content in acknowledgments'
   other: 2 extra pages purchasable; separate Call for Artifacts; in-person required.
 notes: Dates shown are the extended deadlines.

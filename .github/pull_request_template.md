@@ -12,9 +12,9 @@
 ## Checklist
 
 - [ ] Each conference is its own file at `conferences/<year>/<name>.yaml` (new conference? copy an existing file and edit it)
-- [ ] Dates are `YYYY-MM-DD`, and unknown values are `null`
+- [ ] Dates are `YYYY-MM-DD`. Unknown values are left out (no need to write `null`)
 - [ ] Dates come from the official call for papers. If you guessed them from last year, set `estimated: true` and say where in `basedOn`
 - [ ] `categories` only uses keys from `conferences/categories.yaml`
-- [ ] `rank` comes from the official lists only (CCF 2026 7th-edition PDF from ccf.org.cn, ICORE2026 on portal.core.edu.au), matched by full conference name, not just acronym. Not listed = `null`
+- [ ] `rank` comes from the official lists only (CCF 2026 7th-edition PDF from ccf.org.cn, ICORE2026 on portal.core.edu.au), matched by full conference name, not just acronym. Not listed = leave it out
 
 You don't need to build anything locally. A check runs automatically on this PR and points to any file with a problem.

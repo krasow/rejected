@@ -1,18 +1,12 @@
-short: MLSys
+name: MLSys
 year: 2027
-full: Conference on Machine Learning and Systems
+fullName: Conference on Machine Learning and Systems
 cfp: https://mlsys.org/2027/calls/papers
 categories:
   - mlsys
   - distributed
   - arch
-rank:
-  ccf: null
-  core: null
-estimated: false
-basedOn: null
-abstract: null
-paper: '2026-10-30'
+paperDeadline: '2026-10-30'
 deadlineTimezone: UTC
 deadlineTime: "21:00"
 notification: '2027-03-16'
@@ -22,12 +16,12 @@ location: Bellevue, WA, USA
 policy:
   pageLimit: 10
   pageNotes: 2-col
-  refsCount: false
-  appendixRule: outside-limit
-  appendix: Unlimited, uploaded separately; not required reading
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: Unlimited, uploaded separately; not required reading
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: Allowed; use a different system name/title
-  ai: Mandatory 'AI Usage Disclosure' section (not counted); LLM-only content prohibited
+  arxivNotes: Allowed; use a different system name/title
+  aiNotes: Mandatory 'AI Usage Disclosure' section (not counted); LLM-only content prohibited
   other: OpenReview; reciprocal reviewing.

@@ -1,6 +1,6 @@
-short: SC
+name: SC
 year: 2027
-full: International Conference for High Performance Computing, Networking, Storage and Analysis
+fullName: International Conference for High Performance Computing, Networking, Storage and Analysis
 cfp: https://sc27.supercomputing.org/program/papers/
 categories:
   - hpc
@@ -11,10 +11,8 @@ categories:
 rank:
   ccf: 'A'
   core: 'A'
-estimated: false
-basedOn: null
-abstract: '2027-03-25'
-paper: '2027-04-01'
+abstractDeadline: '2027-03-25'
+paperDeadline: '2027-04-01'
 deadlineTimezone: AoE
 notification: '2027-07-01'
 confStart: '2027-11-14'
@@ -23,16 +21,16 @@ location: Denver, CO, USA
 policy:
   pageLimit: 10
   pageNotes: ACM sigconf, 2-col, US letter; bibliography excluded
-  refsCount: false
-  appendixRule: outside-limit
-  appendix: >-
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: >-
     AD/AE appendices don't count toward the 10 pages; AD appendix (or why there is none) is
     mandatory, due Apr 28
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: Allowed if not in another peer-reviewed venue
-  ai: >-
+  arxivNotes: Allowed if not in another peer-reviewed venue
+  aiNotes: >-
     May improve text; cannot be an author; AI-generated text must be disclosed in the
     acknowledgments, and those sections must cite the AI system used
   other: >-

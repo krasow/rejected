@@ -1,16 +1,13 @@
-short: CC
+name: CC
 year: 2027
-full: ACM SIGPLAN International Conference on Compiler Construction
+fullName: ACM SIGPLAN International Conference on Compiler Construction
 cfp: https://conf.researchr.org/track/CC-2027/CC-2027-research-papers
 categories:
   - compilers
 rank:
   ccf: 'B'
   core: 'B'
-estimated: false
-basedOn: null
-abstract: null
-paper: '2026-12-03'
+paperDeadline: '2026-12-03'
 deadlineTimezone: AoE
 notification: '2027-01-20'
 confStart: '2027-03-20'
@@ -19,12 +16,10 @@ location: Salt Lake City, UT, USA
 policy:
   pageLimit: 10
   pageNotes: ACM format
-  refsCount: false
-  appendixRule: not-allowed
-  appendix: Not allowed; supplementary material allowed
+  refsInLimit: false
+  appendix: not-allowed
+  appendixNotes: Not allowed; supplementary material allowed
   blind: double
   rebuttal: true
-  arxivAllowed: null
-  arxiv: null
-  ai: '''AI Use'' section required only if AI bears on conclusions'
+  aiNotes: '''AI Use'' section required only if AI bears on conclusions'
   other: Co-located with HPCA/CGO/PPoPP. CC 2028 est. ~Dec 3, 2027.

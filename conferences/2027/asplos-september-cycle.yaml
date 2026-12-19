@@ -1,7 +1,7 @@
-short: ASPLOS
+name: ASPLOS
 year: 2027
 cycle: September cycle
-full: ACM International Conference on Architectural Support for Programming Languages and Operating Systems
+fullName: ACM International Conference on Architectural Support for Programming Languages and Operating Systems
 cfp: https://www.asplos-conference.org/?p=8512
 categories:
   - arch
@@ -10,10 +10,7 @@ categories:
 rank:
   ccf: 'A'
   core: 'A*'
-estimated: false
-basedOn: null
-abstract: null
-paper: '2026-09-09'
+paperDeadline: '2026-09-09'
 deadlineTimezone: AoE
 notification: '2026-12-21'
 confStart: '2027-04-11'
@@ -22,14 +19,14 @@ location: Heraklion, Crete, Greece
 policy:
   pageLimit: 11
   pageNotes: 2-col, 10pt; +2 pages for camera-ready and major revisions
-  refsCount: false
-  appendixRule: outside-limit
-  appendix: Appendices and supplemental material allowed with no page limit; reviewers are not required to read them
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: Appendices and supplemental material allowed with no page limit; reviewers are not required to read them
   blind: double
   rebuttal: true
   arxivAllowed: true
-  arxiv: Allowed (not prior publication); no advertising from 2 weeks before the deadline until results are out
-  ai: ACM policy; any generative AI use must be fully disclosed in the Acknowledgments
+  arxivNotes: Allowed (not prior publication); no advertising from 2 weeks before the deadline until results are out
+  aiNotes: ACM policy; any generative AI use must be fully disclosed in the Acknowledgments
   other: >-
     Author response Dec 1–4, 2026. Rapid review round reads only the first two pages. Max 4 submissions per author per
     cycle. Outcomes include Major Revision (resubmit at camera-ready, 6 weeks after notification).

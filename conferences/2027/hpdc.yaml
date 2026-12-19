@@ -1,6 +1,6 @@
-short: HPDC
+name: HPDC
 year: 2027
-full: ACM International Symposium on High-Performance Parallel and Distributed Computing
+fullName: ACM International Symposium on High-Performance Parallel and Distributed Computing
 cfp: https://hpdc.sci.utah.edu/2027/calls-cfp.html
 categories:
   - hpc
@@ -11,10 +11,8 @@ categories:
 rank:
   ccf: 'A'
   core: 'A'
-estimated: false
-basedOn: null
-abstract: '2027-01-11'
-paper: '2027-01-18'
+abstractDeadline: '2027-01-11'
+paperDeadline: '2027-01-18'
 deadlineTimezone: AoE
 notification: '2027-03-30'
 confStart: '2027-06-07'
@@ -23,14 +21,14 @@ location: Atlanta, GA, USA (FCRC)
 policy:
   pageLimit: 11
   pageNotes: ACM sigconf; +1 page camera-ready
-  refsCount: false
-  appendixRule: outside-limit
-  appendix: Optional Artifact Description appendix ≤2 pages (anonymized)
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: Optional Artifact Description appendix ≤2 pages (anonymized)
   blind: double
   rebuttal: false
   arxivAllowed: true
-  arxiv: Allowed; use a different title, don't update during review
-  ai: 'ACM policy: allowed with disclosure'
+  arxivNotes: Allowed; use a different title, don't update during review
+  aiNotes: 'ACM policy: allowed with disclosure'
   other: >-
     If submission volume is high, fit is first judged on the first two pages. Two paper types
     (Regular; Tools, Data & Operational Experience): the last line of the title must state which.
