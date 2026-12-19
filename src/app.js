@@ -605,6 +605,89 @@ function automaticTimelinePicks() {
   return new Set(topPicks.map((conference) => conference.id));
 }
 
+// -----------------------------------------------------------------------------
+// Resubmission chain (interval scheduling on a single machine)
+// -----------------------------------------------------------------------------
+//
+// A paper can only be under review at one venue at a time. So each conference
+// is a "job" that occupies the paper from its first deadline until its
+// notification. After a rejection you need `turnaroundWeeks` to revise before
+// the next deadline. We want the longest sequence of venues you could try one
+// after another if every one of them rejects you.
+//
+// This is weighted interval scheduling: sort by notification date, and for each
+// conference find the best chain that ends with it. "Best" means the most
+// venues; ties go to the higher total relevance, then the earlier finish.
+
+function resubmissionChain() {
+  const gapDays = settings.turnaroundWeeks * 7;
+  const candidates = getVisibleConferences()
+    .filter((conference) => !isRejectedVenue(conference))
+    .filter((conference) => deadlineStatus(conference) === "ok")
+    .filter((conference) => conference.notificationDate); // need a known end
+  candidates.sort((a, b) => a.notificationDate - b.notificationDate);
+
+  // best[i] = { count, relevance, previous } for the best chain ending at candidates[i]
+  const best = [];
+  candidates.forEach((conference, i) => {
+    let chosen = { count: 1, relevance: relevanceScore(conference), previous: -1 };
+    for (let j = 0; j < i; j++) {
+      const readyAgain = addDays(candidates[j].notificationDate, gapDays);
+      if (readyAgain > firstDeadline(conference)) {
+        continue; // still under review at j (or revising) when this deadline hits
+      }
+      const option = {
+        count: best[j].count + 1,
+        relevance: best[j].relevance + relevanceScore(conference),
+        previous: j,
+      };
+      if (isBetterChain(option, chosen)) {
+        chosen = option;
+      }
+    }
+    best.push(chosen);
+  });
+
+  // Pick the best end point, then walk back through `previous`.
+  let endIndex = -1;
+  best.forEach((entry, i) => {
+    if (endIndex === -1 || isBetterChain(entry, best[endIndex])) {
+      endIndex = i;
+    }
+  });
+  const chain = [];
+  for (let i = endIndex; i !== -1; i = best[i].previous) {
+    chain.unshift(candidates[i]);
+  }
+  return chain;
+}
+
+// Earlier entries win ties, and candidates are sorted by notification date,
+// so equal chains prefer the one that finishes first.
+function isBetterChain(a, b) {
+  if (a.count !== b.count) {
+    return a.count > b.count;
+  }
+  return a.relevance > b.relevance + 1e-9;
+}
+
+function renderChainSummary(chain) {
+  const summary = element("chainSummary");
+  if (chain.length === 0) {
+    summary.innerHTML = "No chain possible: no visible conference has a reachable deadline and a known notification date.";
+    return;
+  }
+  const steps = chain.map((conference) =>
+    `<b>${escapeHtml(displayName(conference))}</b> <small>(${formatDate(firstDeadline(conference), false)} → ${formatDate(conference.notificationDate, false)})</small>`
+  );
+  const guessed = chain.some((conference) => conference.estimated)
+    ? ` <span class="est">includes guessed dates</span>`
+    : "";
+  summary.innerHTML =
+    `Longest resubmission chain (${chain.length} venue${chain.length === 1 ? "" : "s"}, ` +
+    `${settings.turnaroundWeeks} wk to revise between each): ${steps.join(" → ")}${guessed}`;
+}
+
 function getTimelineConferenceIds() {
   return settings.timelineConferenceIds ?? automaticTimelinePicks();
 }
@@ -651,6 +734,9 @@ function setUpControls() {
   });
   onChange("autoPick", "click", () => {
     settings.timelineConferenceIds = null;
+  });
+  onChange("chainPick", "click", () => {
+    settings.timelineConferenceIds = new Set(resubmissionChain().map((conference) => conference.id));
   });
   onChange("clearPick", "click", () => {
     settings.timelineConferenceIds = new Set();
@@ -1264,6 +1350,7 @@ function render() {
   renderPolicyFilters();
   renderTable(visibleConferences, timelineIds);
   renderTimeline(timelineIds, visibleConferences);
+  renderChainSummary(resubmissionChain());
 }
 
 setUpControls();

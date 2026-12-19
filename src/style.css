@@ -137,3 +137,6 @@ tr.policy-row td { background: var(--pico-card-sectioning-background-color) !imp
 
 /* Deadline time zone under the paper date */
 #table small.tz { color: var(--pico-muted-color); border-bottom: 1px dotted var(--pico-muted-color); cursor: help; }
+
+.chain-summary { font-size: .85rem; margin: 0 0 .75rem; }
+.chain-summary small { color: var(--pico-muted-color); }

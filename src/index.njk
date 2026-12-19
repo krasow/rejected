@@ -79,10 +79,12 @@
         <span><i class="lg guess"></i><b>dashed = guessed</b> (CFP not out, projected from last year)</span>
       </div>
       <div class="tl-actions">
+        <button class="secondary outline sm" id="chainPick" title="Most venues you can try one after another: each deadline falls after the previous notification plus your revision time">Longest chain</button>
         <button class="secondary outline sm" id="autoPick">Pick top 6</button>
         <button class="secondary outline sm" id="clearPick">Clear</button>
       </div>
     </div>
+    <p id="chainSummary" class="chain-summary"></p>
     <div id="timeline" class="timeline"></div>
     <p class="hint">Tick conferences in the table to compare them here. A review window ending <em>before</em> the next deadline means you can fall back again if rejected. Quick-reject / early-notification rounds (e.g. ASPLOS) are ignored.</p>
   </section>
