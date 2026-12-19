@@ -648,16 +648,17 @@ function automaticTimelinePicks() {
 // -----------------------------------------------------------------------------
 //
 // A paper can only be under review at one venue at a time. So each conference
-// is a "job" that occupies the paper from its first deadline until its
-// notification. After a rejection you need `turnaroundWeeks` to revise before
+// is a "job" that occupies the paper from its paper deadline until its
+// notification. Registering an abstract while still under review elsewhere is
+// fine: only the full paper submission has to come after the notification. After a rejection you need `turnaroundWeeks` to revise before
 // the next deadline. We want the longest sequence of venues you could try one
 // after another if every one of them rejects you, chosen from the conferences
 // you ticked.
 //
 // This is weighted interval scheduling: sort by notification date, and for each
 // conference find the best chain that ends with it. "Best" means the most
-// venues; ties go to the higher total rank (see rankPoints), then the higher
-// total relevance, then the earlier finish.
+// venues; ties go to the higher total relevance, then the higher total rank
+// (see rankPoints), then the earlier finish.
 
 // Both lists count equally: each list's top tier is worth 1 and the rest are
 // evenly spaced below it. CORE A* 1, A 0.75, B 0.5, C 0.25; CCF A 1, B 0.67, C 0.33.
@@ -687,7 +688,7 @@ function resubmissionChain(tickedConferences) {
     let chosen = { count: 1, rank: rankPoints(conference), relevance: relevanceScore(conference), previous: -1 };
     for (let j = 0; j < i; j++) {
       const readyAgain = addDays(candidates[j].notificationDate, gapDays);
-      if (readyAgain > firstDeadline(conference)) {
+      if (readyAgain > conference.paperDate) {
         continue; // still under review at j (or revising) when this deadline hits
       }
       const option = {
@@ -723,10 +724,10 @@ function isBetterChain(a, b) {
   if (a.count !== b.count) {
     return a.count > b.count;
   }
-  if (Math.abs(a.rank - b.rank) > 1e-9) {
-    return a.rank > b.rank;
+  if (Math.abs(a.relevance - b.relevance) > 1e-9) {
+    return a.relevance > b.relevance;
   }
-  return a.relevance > b.relevance + 1e-9;
+  return a.rank > b.rank + 1e-9;
 }
 
 function renderChainSummary(chain, numberTicked) {
@@ -740,7 +741,7 @@ function renderChainSummary(chain, numberTicked) {
     return;
   }
   const steps = chain.map((conference) =>
-    `<b>${escapeHtml(displayName(conference))}</b> <small>(${formatDate(firstDeadline(conference), false)} → ${formatDate(conference.notificationDate, false)})</small>`
+    `<b>${escapeHtml(displayName(conference))}</b> <small>(paper ${formatDate(conference.paperDate, false)} → notified ${formatDate(conference.notificationDate, false)})</small>`
   );
   const guessed = chain.some((conference) => conference.estimated)
     ? ` <span class="est">includes guessed dates</span>`
