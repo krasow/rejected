@@ -1,8 +1,8 @@
 # rejected.
 
-Systems / HPC conference deadlines, and where to resubmit after a rejection.
+Systems / HPC conference deadlines, and where to resubmit after a conference rejection.
 
-> **Disclaimer:** this repo was made with AI and is mainly a personal tool for brainstorming next steps after a rejection. Dates and policies may be wrong, so always check the official call for papers. To add a conference or fix information, please open a PR. The [PR template](.github/pull_request_template.md) walks you through it.
+> **Disclaimer:** this repo was made with AI and is mainly a personal tool for brainstorming next steps after a conference rejection. Dates and policies may be wrong, so always check the official call for papers. To add a conference or fix information, please open a PR. The [PR template](.github/pull_request_template.md) walks you through it.
 
 ```sh
 npm install
