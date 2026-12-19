@@ -32,7 +32,8 @@ confEnd: 2027-11-19
 location: Denver, CO, USA
 
 policy:                         # null = unknown
-  pages: 10 pages, IEEE 2-col
+  pageLimit: 10                 # whole number: submission page limit (used for sorting)
+  pageNotes: IEEE 2-col; +1 page camera-ready   # free-text details
   refsCount: false              # true | false (references count toward the page limit)
   appendixRule: outside-limit   # outside-limit | counts | not-allowed
   blind: double                 # double | single

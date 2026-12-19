@@ -15,7 +15,8 @@ confStart: '2027-05-24'
 confEnd: '2027-05-27'
 location: Dallas–Fort Worth, TX, USA
 policy:
-  pages: 10 pages incl. references, IEEE 2-col
+  pageLimit: 10
+  pageNotes: Including references, IEEE 2-col
   refsCount: true
   appendixRule: null
   appendix: null

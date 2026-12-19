@@ -14,7 +14,8 @@ confStart: null
 confEnd: null
 location: TBA (usually late Sep)
 policy:
-  pages: 10 pages (6-page tool/benchmark papers welcome)
+  pageLimit: 10
+  pageNotes: 6-page tool/benchmark papers welcome
   refsCount: false
   appendixRule: null
   appendix: Not stated (artifact description not counted)

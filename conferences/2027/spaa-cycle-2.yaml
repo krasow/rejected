@@ -16,7 +16,8 @@ confStart: '2027-06-05'
 confEnd: '2027-06-11'
 location: Atlanta, GA, USA (FCRC)
 policy:
-  pages: 10 pages ACM sigconf excl. title page, bibliography, appendix
+  pageLimit: 10
+  pageNotes: ACM sigconf, excluding title page, bibliography and appendix
   refsCount: false
   appendixRule: outside-limit
   appendix: Clearly marked appendix, not counted

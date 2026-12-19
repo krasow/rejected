@@ -16,7 +16,8 @@ confStart: '2027-09-21'
 confEnd: '2027-09-24'
 location: Rennes, France
 policy:
-  pages: 10 pages, IEEE 2-col
+  pageLimit: 10
+  pageNotes: IEEE 2-col
   refsCount: false
   appendixRule: null
   appendix: null

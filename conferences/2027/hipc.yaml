@@ -15,7 +15,8 @@ confStart: '2027-12-16'
 confEnd: '2027-12-19'
 location: India (TBA)
 policy:
-  pages: 10 pages incl. references, IEEE 2-col
+  pageLimit: 10
+  pageNotes: Including references, IEEE 2-col
   refsCount: true
   appendixRule: null
   appendix: null

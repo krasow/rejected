@@ -10,7 +10,7 @@ const CONFERENCES_DIR = "conferences";
 const DATE_FIELDS = ["abstract", "paper", "notification", "confStart", "confEnd"];
 const REQUIRED_FIELDS = ["short", "year", "full", "categories", "paper"];
 const POLICY_FIELDS = [
-  "pages", "refsCount", "appendixRule", "appendix", "blind", "rebuttal", "arxivAllowed", "arxiv", "ai", "other",
+  "pageLimit", "pageNotes", "refsCount", "appendixRule", "appendix", "blind", "rebuttal", "arxivAllowed", "arxiv", "ai", "other",
 ];
 
 // Policy fields the site filters on, and the values each one may have (null = unknown).
@@ -92,6 +92,11 @@ function findProblems(conference, file, categories) {
         problems.push(`unknown category "${category}" (allowed: ${Object.keys(categories).join(", ")})`);
       }
     }
+  }
+
+  const pageLimit = conference.policy.pageLimit;
+  if (pageLimit !== null && !(Number.isInteger(pageLimit) && pageLimit > 0)) {
+    problems.push(`policy.pageLimit must be a whole number of pages, like 10 (got "${pageLimit}"). Put details in pageNotes`);
   }
 
   for (const [field, allowedValues] of Object.entries(POLICY_ALLOWED_VALUES)) {

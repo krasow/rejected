@@ -15,7 +15,8 @@ confStart: '2027-06-21'
 confEnd: '2027-06-25'
 location: Bellevue, WA, USA
 policy:
-  pages: 10 pages 2-col
+  pageLimit: 10
+  pageNotes: 2-col
   refsCount: false
   appendixRule: outside-limit
   appendix: Unlimited, uploaded separately; not required reading

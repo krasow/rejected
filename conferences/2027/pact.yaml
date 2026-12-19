@@ -15,7 +15,8 @@ confStart: null
 confEnd: null
 location: TBA (usually Oct)
 policy:
-  pages: 10 pages ACM sigconf at submission (12 camera-ready)
+  pageLimit: 10
+  pageNotes: ACM sigconf; 12 camera-ready
   refsCount: false
   appendixRule: outside-limit
   appendix: One anonymized supplementary PDF; not required reading

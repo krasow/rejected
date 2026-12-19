@@ -15,7 +15,8 @@ confStart: '2027-08-23'
 confEnd: '2027-08-27'
 location: Groningen, Netherlands
 policy:
-  pages: 14 pages incl. references, Springer LNCS
+  pageLimit: 14
+  pageNotes: Including references, Springer LNCS (single-column, so not comparable to 2-col limits)
   refsCount: true
   appendixRule: null
   appendix: null

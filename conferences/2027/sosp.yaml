@@ -15,7 +15,8 @@ confStart: '2027-09-30'
 confEnd: '2027-10-02'
 location: Vancouver, Canada
 policy:
-  pages: 12 pages
+  pageLimit: 12
+  pageNotes: null
   refsCount: false
   appendixRule: outside-limit
   appendix: Optional separate supplementary document; not required reading

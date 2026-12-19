@@ -357,6 +357,11 @@ const SORTERS = {
     return dateOrFarFuture(a.conferenceStart) - dateOrFarFuture(b.conferenceStart);
   },
 
+  // Most pages first; unknown page limits last.
+  pageLimit(a, b) {
+    return (b.policy.pageLimit ?? -1) - (a.policy.pageLimit ?? -1);
+  },
+
   name(a, b) {
     return a.short.localeCompare(b.short) || a.paperDate - b.paperDate;
   },
@@ -635,6 +640,7 @@ function conferenceRow(conference, isOnTimeline) {
       <td class="dt">${tableDate(conference, conference.notificationDate)}</td>
       <td class="dt">${conferenceDatesText(conference)}</td>
       <td>${escapeHtml(conference.location || "TBA")}</td>
+      <td>${pageLimitCell(conference)}</td>
       <td><button class="expand" data-toggle-policy="${conference.id}">${toggleLabel}</button></td>
     </tr>`;
 }
@@ -701,6 +707,21 @@ function timeToPrepareCell(conference) {
   return `<span class="prep ${colorClass}">${weeks} wk</span><br><small>${daysFromToday}d left</small>`;
 }
 
+// "10" with "+ refs" or "incl. refs" underneath. Hover shows the page notes.
+function pageLimitCell(conference) {
+  const policy = conference.policy;
+  if (!policy.pageLimit) {
+    return "—";
+  }
+  let references = "";
+  if (policy.refsCount === true) {
+    references = "incl. refs";
+  } else if (policy.refsCount === false) {
+    references = "+ refs";
+  }
+  return `<span class="pages" title="${escapeHtml(policy.pageNotes || "")}">${policy.pageLimit}</span><br><small>${references}</small>`;
+}
+
 function conferenceDatesText(conference) {
   const start = conference.conferenceStart;
   const end = conference.conferenceEnd;
@@ -724,7 +745,7 @@ function policyRow(conference) {
   }
 
   const items = [
-    policyItem("Page limit", escapeHtml(policy.pages)),
+    policyItem("Page limit", withSummary(policy.pageLimit ? `${policy.pageLimit} pages` : null, policy.pageNotes)),
     policyItem("References count toward limit?", yesNo(policy.refsCount)),
     policyItem("Appendix", withSummary(appendixRuleLabel(policy.appendixRule), policy.appendix)),
     policyItem("Review", escapeHtml(reviewText)),
@@ -748,7 +769,7 @@ function policyRow(conference) {
   return `
     <tr class="policy-row">
       <td></td>
-      <td colspan="9"><div class="policy">${items.join("")}</div></td>
+      <td colspan="10"><div class="policy">${items.join("")}</div></td>
     </tr>`;
 }
 

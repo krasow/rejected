@@ -15,7 +15,8 @@ confStart: '2027-06-07'
 confEnd: '2027-06-11'
 location: Hamburg, Germany
 policy:
-  pages: 10 pages, IEEE template (+1 camera-ready)
+  pageLimit: 10
+  pageNotes: IEEE template; +1 page camera-ready
   refsCount: false
   appendixRule: outside-limit
   appendix: Unlimited appendix after references; reviewers not required to read

@@ -16,7 +16,8 @@ confStart: '2027-09-13'
 confEnd: '2027-09-17'
 location: Sapporo, Japan
 policy:
-  pages: 10 pages incl. references, ACM sigconf (11 camera-ready)
+  pageLimit: 10
+  pageNotes: Including references, ACM sigconf; 11 camera-ready
   refsCount: true
   appendixRule: null
   appendix: Not addressed; counts toward limit in camera-ready

@@ -13,7 +13,8 @@ confStart: null
 confEnd: null
 location: TBA (usually late Oct)
 policy:
-  pages: 11 pages 2-col
+  pageLimit: 11
+  pageNotes: 2-col
   refsCount: false
   appendixRule: not-allowed
   appendix: Not allowed

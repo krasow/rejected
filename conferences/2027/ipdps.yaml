@@ -16,7 +16,8 @@ confStart: '2027-06-01'
 confEnd: '2027-06-05'
 location: Bellevue (Seattle), WA, USA
 policy:
-  pages: 10 pages, IEEE 2-col, 10pt
+  pageLimit: 10
+  pageNotes: IEEE 2-col, 10pt
   refsCount: false
   appendixRule: not-allowed
   appendix: No appendices at submission; reproducibility appendix required after acceptance

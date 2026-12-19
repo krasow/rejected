@@ -16,7 +16,8 @@ confStart: '2027-06-28'
 confEnd: '2027-07-01'
 location: Rennes, France
 policy:
-  pages: 12 pages long / 6 pages short
+  pageLimit: 12
+  pageNotes: Long papers; short papers 6 pages
   refsCount: false
   appendixRule: outside-limit
   appendix: Optional, outside page limit; reviewers not required to read

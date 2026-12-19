@@ -13,7 +13,8 @@ confStart: '2027-03-20'
 confEnd: '2027-03-21'
 location: Salt Lake City, UT, USA
 policy:
-  pages: 10 pages ACM
+  pageLimit: 10
+  pageNotes: ACM format
   refsCount: false
   appendixRule: not-allowed
   appendix: Not allowed; supplementary material allowed

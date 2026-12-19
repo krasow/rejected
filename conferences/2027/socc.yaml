@@ -14,7 +14,8 @@ confStart: '2027-11-18'
 confEnd: '2027-11-20'
 location: TBA
 policy:
-  pages: 12 pages full / 6 pages short
+  pageLimit: 12
+  pageNotes: Full papers; short papers 6 pages
   refsCount: false
   appendixRule: null
   appendix: null

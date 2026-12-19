@@ -17,7 +17,8 @@ confStart: '2027-11-14'
 confEnd: '2027-11-19'
 location: Denver, CO, USA
 policy:
-  pages: 10 pages, IEEE 2-col
+  pageLimit: 10
+  pageNotes: IEEE 2-col
   refsCount: false
   appendixRule: outside-limit
   appendix: >-

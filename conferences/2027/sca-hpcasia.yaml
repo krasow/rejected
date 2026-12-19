@@ -14,7 +14,8 @@ confStart: '2027-03-01'
 confEnd: '2027-03-04'
 location: Singapore
 policy:
-  pages: 18 pages incl. references, ACM single-column
+  pageLimit: 18
+  pageNotes: Including references, ACM single-column (not comparable to 2-col limits)
   refsCount: true
   appendixRule: null
   appendix: null

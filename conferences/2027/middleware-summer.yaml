@@ -15,7 +15,8 @@ confStart: '2027-12-13'
 confEnd: '2027-12-17'
 location: Kyoto, Japan
 policy:
-  pages: 12 pages (6 Big Ideas)
+  pageLimit: 12
+  pageNotes: Big Ideas papers 6 pages
   refsCount: false
   appendixRule: counts
   appendix: Counts toward the page limit
