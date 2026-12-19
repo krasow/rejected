@@ -17,7 +17,7 @@ const POLICY_FIELDS = [
 // CCF: China Computer Federation list. CORE: ICORE (portal.core.edu.au/conf-ranks).
 const RANK_ALLOWED_VALUES = {
   ccf: ["A", "B", "C", null],
-  core: ["A*", "A", "B", "C", "National", null],
+  core: ["A*", "A", "B", "C", null], // or a national label, checked below
 };
 
 // Policy fields the site filters on, and the values each one may have (null = unknown).
@@ -115,7 +115,9 @@ function findProblems(conference, file, categories) {
 
   for (const [list, allowedValues] of Object.entries(RANK_ALLOWED_VALUES)) {
     const value = conference.rank[list];
-    if (!allowedValues.includes(value)) {
+    // CORE's national label names the country, e.g. "National: India" or "National/Regional".
+    const isNationalLabel = list === "core" && /^National(: .+|\/Regional)$/.test(value);
+    if (!allowedValues.includes(value) && !isNationalLabel) {
       problems.push(`rank.${list} must be one of ${allowedValues.map(String).join(", ")} (got "${value}")`);
     }
   }
