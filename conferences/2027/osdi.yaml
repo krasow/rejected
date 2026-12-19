@@ -1,0 +1,33 @@
+short: OSDI
+year: 2027
+full: USENIX Symposium on Operating Systems Design and Implementation
+cfp: https://www.usenix.org/conference/osdi27/call-for-papers
+categories:
+  - os
+  - distributed
+  - storage
+  - cloud
+estimated: false
+basedOn: null
+abstract: '2026-12-01'
+paper: '2026-12-08'
+notification: '2027-03-16'
+confStart: '2027-07-07'
+confEnd: '2027-07-09'
+location: Baltimore, MD, USA
+policy:
+  pages: 12 pages (14 camera-ready)
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: Optional supplementary files; reviewers not required to read
+  blind: double
+  rebuttal: false
+  arxivAllowed: true
+  arxiv: Allowed; submission must use an anonymized system name
+  ai: >-
+    Wholly/largely AI-generated text treated as fraud; editing tools OK; coding-agent use must be
+    disclosed
+  other: >-
+    Max 8 submissions/author. Must name a Volunteer Candidate Senior Reviewer. Early-review round
+    reads first ~2 pages.
+notes: OSDI '28 expected ~early Dec 2027.

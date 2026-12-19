@@ -1,0 +1,146 @@
+// Loads every conferences/<year>/<name>.yaml file and checks it.
+// If any file is wrong the build fails with a message saying which file and why,
+// so a broken pull request shows up as a failed CI check.
+
+import fs from "node:fs";
+import path from "node:path";
+import * as yaml from "js-yaml";
+
+const CONFERENCES_DIR = "conferences";
+const DATE_FIELDS = ["abstract", "paper", "notification", "confStart", "confEnd"];
+const REQUIRED_FIELDS = ["short", "year", "full", "categories", "paper"];
+const POLICY_FIELDS = [
+  "pages", "refsCount", "appendixRule", "appendix", "blind", "rebuttal", "arxivAllowed", "arxiv", "ai", "other",
+];
+
+// Policy fields the site filters on, and the values each one may have (null = unknown).
+const POLICY_ALLOWED_VALUES = {
+  refsCount: [true, false, null],
+  rebuttal: [true, false, null],
+  arxivAllowed: [true, false, null],
+  appendixRule: ["outside-limit", "counts", "not-allowed", null],
+  blind: ["double", "single", null],
+};
+
+function loadCategories() {
+  const file = path.join(CONFERENCES_DIR, "categories.yaml");
+  return yaml.load(fs.readFileSync(file, "utf8"));
+}
+
+// Every conferences/<year>/*.yaml file.
+function findConferenceFiles() {
+  const files = [];
+  for (const yearFolder of fs.readdirSync(CONFERENCES_DIR)) {
+    const yearPath = path.join(CONFERENCES_DIR, yearFolder);
+    if (!fs.statSync(yearPath).isDirectory()) {
+      continue;
+    }
+    for (const fileName of fs.readdirSync(yearPath)) {
+      if (fileName.endsWith(".yaml") || fileName.endsWith(".yml")) {
+        files.push(path.join(yearPath, fileName));
+      }
+    }
+  }
+  return files.sort();
+}
+
+// YAML turns unquoted 2027-04-08 into a Date. Turn it back into "2027-04-08".
+function normalizeDate(value) {
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
+  return value ?? null;
+}
+
+// Returns a list of problems with one conference (empty list = all good).
+function findProblems(conference, file, categories) {
+  const problems = [];
+
+  for (const field of REQUIRED_FIELDS) {
+    if (conference[field] === undefined || conference[field] === null || conference[field] === "") {
+      problems.push(`missing required field "${field}"`);
+    }
+  }
+
+  const yearFolder = path.basename(path.dirname(file));
+  if (String(conference.year) !== yearFolder) {
+    problems.push(`year is ${conference.year} but the file is in the ${yearFolder}/ folder`);
+  }
+
+  for (const field of DATE_FIELDS) {
+    const value = conference[field];
+    const looksLikeDate = /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const parsed = new Date(value);
+    const isRealDate = looksLikeDate && !isNaN(parsed) && parsed.toISOString().startsWith(value);
+    if (value !== null && !isRealDate) {
+      problems.push(`"${field}" must be a date like 2027-04-08 (got "${value}")`);
+    }
+  }
+
+  if (conference.abstract && conference.paper && conference.abstract > conference.paper) {
+    problems.push(`abstract deadline is after the paper deadline`);
+  }
+  if (conference.notification && conference.paper && conference.notification < conference.paper) {
+    problems.push(`notification is before the paper deadline`);
+  }
+
+  if (!Array.isArray(conference.categories) || conference.categories.length === 0) {
+    problems.push(`"categories" must be a list with at least one entry`);
+  } else {
+    for (const category of conference.categories) {
+      if (!(category in categories)) {
+        problems.push(`unknown category "${category}" (allowed: ${Object.keys(categories).join(", ")})`);
+      }
+    }
+  }
+
+  for (const [field, allowedValues] of Object.entries(POLICY_ALLOWED_VALUES)) {
+    const value = conference.policy[field];
+    if (!allowedValues.includes(value)) {
+      problems.push(`policy.${field} must be one of ${allowedValues.join(", ")} (got "${value}")`);
+    }
+  }
+
+  if (conference.estimated && !conference.basedOn) {
+    problems.push(`estimated conferences need "basedOn" (which edition the dates were projected from)`);
+  }
+
+  return problems;
+}
+
+export default function () {
+  const categories = loadCategories();
+  const conferences = [];
+  const allProblems = [];
+
+  for (const file of findConferenceFiles()) {
+    const raw = yaml.load(fs.readFileSync(file, "utf8")) || {};
+
+    const conference = {
+      ...raw,
+      cycle: raw.cycle ?? null,
+      estimated: raw.estimated ?? false,
+      basedOn: raw.basedOn ?? null,
+      location: raw.location ?? null,
+      notes: raw.notes ?? null,
+      policy: {},
+    };
+    for (const field of DATE_FIELDS) {
+      conference[field] = normalizeDate(raw[field]);
+    }
+    for (const field of POLICY_FIELDS) {
+      conference.policy[field] = raw.policy?.[field] ?? null;
+    }
+
+    const problems = findProblems(conference, file, categories);
+    for (const problem of problems) {
+      allProblems.push(`  ${file}: ${problem}`);
+    }
+    conferences.push(conference);
+  }
+
+  if (allProblems.length > 0) {
+    throw new Error(`Conference data has problems:\n${allProblems.join("\n")}`);
+  }
+  return conferences;
+}

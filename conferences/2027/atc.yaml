@@ -1,0 +1,29 @@
+short: ATC
+year: 2027
+full: ACM SIGOPS Annual Technical Conference (formerly USENIX ATC)
+cfp: https://atc.sigops.org/2027/
+categories:
+  - os
+  - distributed
+  - storage
+  - cloud
+estimated: false
+basedOn: null
+abstract: null
+paper: '2027-01-19'
+notification: '2027-04-27'
+confStart: '2027-06-28'
+confEnd: '2027-07-01'
+location: Rennes, France
+policy:
+  pages: 12 pages long / 6 pages short
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: Optional, outside page limit; reviewers not required to read
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: arXiv, tech reports, talks explicitly allowed
+  ai: Papers entirely/substantively AI-generated not allowed; attest in HotCRP
+  other: Author response Apr 3–5. 2026 edition also required a 2-page extended abstract for screening.
+notes: USENIX ended ATC after 2025; ACM SIGOPS now runs it. Policies taken from the ATC 2026 CFP.

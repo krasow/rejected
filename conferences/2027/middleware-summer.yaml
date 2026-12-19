@@ -1,0 +1,29 @@
+short: Middleware
+year: 2027
+cycle: Summer
+full: ACM/IFIP International Middleware Conference
+cfp: https://middleware-conf.github.io/2027/call-for-papers/
+categories:
+  - distributed
+  - cloud
+estimated: false
+basedOn: null
+abstract: '2027-05-28'
+paper: '2027-06-04'
+notification: '2027-09-13'
+confStart: '2027-12-13'
+confEnd: '2027-12-17'
+location: Kyoto, Japan
+policy:
+  pages: 12 pages (6 Big Ideas)
+  refsCount: false
+  appendixRule: counts
+  appendix: Counts toward the page limit
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed; avoid wide advertising, use a different name
+  ai: ACM policy; substantial use needs a 'Generative AI Usage' section (not counted)
+  other: >-
+    Minor/major revision decisions. Rejected paper can't be resubmitted for 1 year. Winter cycle was
+    Dec 4, 2026.

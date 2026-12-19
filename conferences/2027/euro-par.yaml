@@ -1,0 +1,27 @@
+short: Euro-Par
+year: 2027
+full: International European Conference on Parallel and Distributed Computing
+cfp: https://2027.euro-par.org/
+categories:
+  - parallel
+  - distributed
+  - hpc
+estimated: true
+basedOn: Euro-Par 2026 (abstract Feb 27, paper Mar 6 → extended Mar 13)
+abstract: '2027-02-27'
+paper: '2027-03-06'
+notification: '2027-04-30'
+confStart: '2027-08-23'
+confEnd: '2027-08-27'
+location: Groningen, Netherlands
+policy:
+  pages: 14 pages incl. references, Springer LNCS
+  refsCount: true
+  appendixRule: null
+  appendix: null
+  blind: single
+  rebuttal: null
+  arxivAllowed: null
+  arxiv: null
+  ai: Only to improve grammar and style, not to generate content
+  other: Double-blind is optional. Separate artifact evaluation call. Usually extends deadline ~1 week.

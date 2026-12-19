@@ -1,0 +1,25 @@
+short: ISCA
+year: 2027
+full: ACM/IEEE International Symposium on Computer Architecture
+cfp: https://www.iscaconf.org/isca2027/submit/callforpapers.php
+categories:
+  - arch
+estimated: false
+basedOn: null
+abstract: '2026-11-09'
+paper: '2026-11-16'
+notification: '2027-03-26'
+confStart: '2027-06-05'
+confEnd: '2027-06-09'
+location: Atlanta, GA, USA (FCRC)
+policy:
+  pages: 11 pages ACM sigconf
+  refsCount: false
+  appendixRule: counts
+  appendix: Counts within the 11 pages (only references excluded)
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed with different title; declare on submission form
+  ai: Substantive generated content must be disclosed; editing/code help needs no disclosure
+  other: Two review rounds; rebuttal/revision Feb 16–Mar 8. Max 8 submissions/author.

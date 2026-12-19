@@ -1,0 +1,30 @@
+short: ISC
+year: 2027
+full: ISC High Performance
+cfp: https://isc-hpc.com/submissions/research-paper/
+categories:
+  - hpc
+  - parallel
+  - perf
+estimated: false
+basedOn: null
+abstract: '2026-12-14'
+paper: '2026-12-21'
+notification: '2027-03-15'
+confStart: '2027-06-07'
+confEnd: '2027-06-11'
+location: Hamburg, Germany
+policy:
+  pages: 10 pages, IEEE template (+1 camera-ready)
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: Unlimited appendix after references; reviewers not required to read
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Prior posting on arXiv / personal site allowed
+  ai: AI-generated content must be described (methods/acks); not needed for grammar/editing
+  other: >-
+    Rebuttal ~Mar 1. No deadline extension. IEEE Xplore open access (ISC pays). In-person +
+    pre-recorded video.
+notes: 'CFP page ambiguous: abstract deadline may have been extended to Dec 21.'

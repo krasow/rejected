@@ -1,0 +1,25 @@
+short: MICRO
+year: 2027
+full: IEEE/ACM International Symposium on Microarchitecture
+cfp: https://www.microarch.org/micro59/submit/papers.php
+categories:
+  - arch
+estimated: true
+basedOn: MICRO-59 (abstract Mar 31, paper Apr 7, notification Jul 7, 2026)
+abstract: '2027-03-31'
+paper: '2027-04-07'
+notification: '2027-07-07'
+confStart: null
+confEnd: null
+location: TBA (usually late Oct)
+policy:
+  pages: 11 pages 2-col
+  refsCount: false
+  appendixRule: not-allowed
+  appendix: Not allowed
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed; must be disclosed on submission form
+  ai: Not stated; IEEE/ACM publisher policies apply
+  other: Author list frozen at abstract deadline. Deadlines in EDT, not AoE.

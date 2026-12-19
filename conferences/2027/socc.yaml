@@ -1,0 +1,28 @@
+short: SoCC
+year: 2027
+full: ACM Symposium on Cloud Computing
+cfp: https://acmsocc.org/2026/papers.html
+categories:
+  - cloud
+  - distributed
+estimated: true
+basedOn: SoCC 2026 round 1 (abstract Feb 6, paper Feb 13)
+abstract: '2027-02-06'
+paper: '2027-02-13'
+notification: '2027-04-29'
+confStart: '2027-11-18'
+confEnd: '2027-11-20'
+location: TBA
+policy:
+  pages: 12 pages full / 6 pages short
+  refsCount: false
+  appendixRule: null
+  appendix: null
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed with different anonymized system name
+  ai: 'ACM policy: disclose any use'
+  other: >-
+    A senior author must register as reserve reviewer. Round 2 ~Jul 14. Rejected in R1 can't go to
+    R2.

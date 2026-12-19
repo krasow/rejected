@@ -1,0 +1,27 @@
+short: PACT
+year: 2027
+full: International Conference on Parallel Architectures and Compilation Techniques
+cfp: https://pact2026.github.io/submit
+categories:
+  - compilers
+  - arch
+  - parallel
+estimated: true
+basedOn: PACT 2026 (abstract Apr 17, paper Apr 24, notification Aug 5)
+abstract: '2027-04-17'
+paper: '2027-04-24'
+notification: '2027-08-05'
+confStart: null
+confEnd: null
+location: TBA (usually Oct)
+policy:
+  pages: 10 pages ACM sigconf at submission (12 camera-ready)
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: One anonymized supplementary PDF; not required reading
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Prior arXiv OK; don't publicize submitted version during review
+  ai: No venue-specific policy; ACM/IEEE policies apply
+  other: Research and Tools & Practical Experience papers. Non-accepted papers considered for posters.

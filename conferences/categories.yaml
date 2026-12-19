@@ -1,0 +1,14 @@
+# Category keys used in each conference's `categories:` list.
+# key: Display name
+hpc: HPC
+parallel: Parallel computing
+distributed: Distributed systems
+perf: Performance / benchmarking
+arch: Architecture
+compilers: Compilers / PL
+os: Operating systems
+cloud: Cloud
+storage: Storage / I/O
+networking: Networking
+mlsys: ML systems
+theory: Parallel algorithms / theory

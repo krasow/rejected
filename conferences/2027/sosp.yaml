@@ -1,0 +1,27 @@
+short: SOSP
+year: 2027
+full: ACM Symposium on Operating Systems Principles
+cfp: https://sigops.org/s/conferences/sosp/2026/cfp.html
+categories:
+  - os
+  - distributed
+  - storage
+estimated: true
+basedOn: SOSP 2026 (abstract Mar 26, paper Apr 1, notification Jul 3)
+abstract: '2027-03-26'
+paper: '2027-04-01'
+notification: '2027-07-03'
+confStart: '2027-09-30'
+confEnd: '2027-10-02'
+location: Vancouver, Canada
+policy:
+  pages: 12 pages
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: Optional separate supplementary document; not required reading
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Explicitly allowed; anonymize known system names
+  ai: null
+  other: Rebuttal for factual errors only (~500 words). Resubmissions need 1-page summary of changes.

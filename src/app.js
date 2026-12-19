@@ -1,0 +1,991 @@
+// =============================================================================
+// rejected. — conference deadline tracker
+//
+// index.njk defines two globals at build time, from conferences/**/*.yaml:
+//   CATEGORIES   — { key: "Display name" }
+//   CONFERENCES  — list of conference objects (see README.md for the fields)
+//
+// The page has three parts:
+//   1. Controls  — which venue rejected you, when, how long you need, sorting, filters
+//   2. Timeline  — month-by-month view of the conferences you tick
+//   3. Table     — every conference, with an expandable "policies" row
+// =============================================================================
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const NUMBER_OF_AUTO_PICKS = 6;
+const SETTINGS_STORAGE_KEY = "rejected-settings";
+
+
+// Dropdown filters on submission policies. Each one filters on conference.policy[field].
+// Conferences whose policy is unknown (null) are hidden while that filter is set.
+const POLICY_FILTERS = [
+  {
+    field: "arxivAllowed",
+    label: "arXiv preprints",
+    options: [{ value: true, label: "Allowed" }, { value: false, label: "Not allowed" }],
+  },
+  {
+    field: "appendixRule",
+    label: "Appendix",
+    options: [
+      { value: "outside-limit", label: "Outside page limit" },
+      { value: "counts", label: "Counts toward limit" },
+      { value: "not-allowed", label: "Not allowed" },
+    ],
+  },
+  {
+    field: "refsCount",
+    label: "References",
+    options: [{ value: false, label: "Don't count toward limit" }, { value: true, label: "Count toward limit" }],
+  },
+  {
+    field: "blind",
+    label: "Review",
+    options: [{ value: "double", label: "Double-blind" }, { value: "single", label: "Single-blind" }],
+  },
+  {
+    field: "rebuttal",
+    label: "Rebuttal",
+    options: [{ value: true, label: "Has rebuttal" }, { value: false, label: "No rebuttal" }],
+  },
+];
+
+
+// -----------------------------------------------------------------------------
+// Date helpers
+// -----------------------------------------------------------------------------
+
+// "2027-04-08" -> Date. Uses noon so time zones never shift the day.
+function parseDate(isoString) {
+  if (!isoString) {
+    return null;
+  }
+  return new Date(isoString + "T12:00:00");
+}
+
+// Date -> "2027-04-08", in local time.
+function toIsoString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function addDays(date, numberOfDays) {
+  return new Date(date.getTime() + numberOfDays * ONE_DAY_MS);
+}
+
+function daysBetween(fromDate, toDate) {
+  return Math.round((toDate - fromDate) / ONE_DAY_MS);
+}
+
+// Date -> "Apr 8 '27" (or "Apr 8" without the year)
+function formatDate(date, includeYear = true) {
+  if (!date) {
+    return "—";
+  }
+  const monthAndDay = date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (!includeYear) {
+    return monthAndDay;
+  }
+  const shortYear = String(date.getFullYear()).slice(2);
+  return `${monthAndDay} '${shortYear}`;
+}
+
+const TODAY = parseDate(toIsoString(new Date()));
+
+
+// -----------------------------------------------------------------------------
+// Small HTML helpers
+// -----------------------------------------------------------------------------
+
+// Escape text before putting it inside HTML.
+function escapeHtml(text) {
+  if (text === null || text === undefined) {
+    return "";
+  }
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function element(id) {
+  return document.getElementById(id);
+}
+
+
+// -----------------------------------------------------------------------------
+// Conference data
+// -----------------------------------------------------------------------------
+
+// Turn the raw data into objects with real Date fields and a unique id.
+function prepareConference(raw) {
+  const cycleSuffix = raw.cycle ? "-" + raw.cycle.replaceAll(" ", "") : "";
+  return {
+    ...raw,
+    id: `${raw.short}-${raw.year}${cycleSuffix}`,
+    abstractDate: parseDate(raw.abstract),
+    paperDate: parseDate(raw.paper),
+    notificationDate: parseDate(raw.notification),
+    conferenceStart: parseDate(raw.confStart),
+    conferenceEnd: parseDate(raw.confEnd || raw.confStart),
+  };
+}
+
+const conferences = CONFERENCES.map(prepareConference);
+
+// e.g. "SPAA '27 · Cycle 2"
+function displayName(conference) {
+  const shortYear = String(conference.year).slice(2);
+  let name = `${conference.short} '${shortYear}`;
+  if (conference.cycle) {
+    name += ` · ${conference.cycle}`;
+  }
+  return name;
+}
+
+// The first deadline you have to hit: the abstract deadline if there is one.
+function firstDeadline(conference) {
+  return conference.abstractDate || conference.paperDate;
+}
+
+// One entry per venue name (for the "Rejected from" dropdown).
+function listUniqueVenues() {
+  const venuesByName = new Map();
+  for (const conference of conferences) {
+    if (!venuesByName.has(conference.short)) {
+      venuesByName.set(conference.short, conference);
+    }
+  }
+  return [...venuesByName.values()].sort((a, b) => a.short.localeCompare(b.short));
+}
+
+const venues = listUniqueVenues();
+
+
+// -----------------------------------------------------------------------------
+// Settings (saved in localStorage so they survive a reload)
+// -----------------------------------------------------------------------------
+
+function loadSettings() {
+  const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "{}");
+  return {
+    rejectedVenue: saved.rejectedVenue ?? "IPDPS",
+    rejectionDate: saved.rejectionDate ?? toIsoString(TODAY),
+    turnaroundWeeks: saved.turnaroundWeeks ?? 2,
+    sortBy: saved.sortBy ?? "relevance",
+    hideImpossibleDeadlines: saved.hideImpossibleDeadlines ?? false,
+    selectedCategories: new Set(saved.selectedCategories ?? []),
+    // null means "pick the best matches automatically"
+    timelineConferenceIds: saved.timelineConferenceIds ? new Set(saved.timelineConferenceIds) : null,
+    deadlineFrom: saved.deadlineFrom ?? "",
+    deadlineTo: saved.deadlineTo ?? "",
+    // field -> chosen value, e.g. { arxivAllowed: true }. Missing field = "Any".
+    policyFilters: saved.policyFilters ?? {},
+    searchText: "",
+    expandedConferenceIds: new Set(),
+  };
+}
+
+function saveSettings() {
+  const toSave = {
+    rejectedVenue: settings.rejectedVenue,
+    rejectionDate: settings.rejectionDate,
+    turnaroundWeeks: settings.turnaroundWeeks,
+    sortBy: settings.sortBy,
+    hideImpossibleDeadlines: settings.hideImpossibleDeadlines,
+    selectedCategories: [...settings.selectedCategories],
+    deadlineFrom: settings.deadlineFrom,
+    deadlineTo: settings.deadlineTo,
+    policyFilters: settings.policyFilters,
+    timelineConferenceIds: settings.timelineConferenceIds ? [...settings.timelineConferenceIds] : null,
+  };
+  localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(toSave));
+}
+
+const settings = loadSettings();
+
+
+// -----------------------------------------------------------------------------
+// Relevance and feasibility
+// -----------------------------------------------------------------------------
+
+function getRejectedVenue() {
+  return venues.find((venue) => venue.short === settings.rejectedVenue) || null;
+}
+
+function isRejectedVenue(conference) {
+  return conference.short === settings.rejectedVenue;
+}
+
+// How well a conference covers the topics of the one that rejected you, from 0 to 1.
+//
+// Each conference has a list of category tags, most important first.
+// The first tag is a venue's main area, so it counts twice.
+// The score is: (weight of shared tags) / (weight of the rejected venue's tags).
+// Broad venues like SC are not penalized for covering extra topics.
+function relevanceScore(conference) {
+  const rejectedVenue = getRejectedVenue();
+  if (!rejectedVenue) {
+    return 0;
+  }
+
+  const rejectedWeights = tagWeights(rejectedVenue.categories);
+  const candidateWeights = tagWeights(conference.categories);
+
+  let shared = 0;
+  let total = 0;
+  for (const [tag, rejectedWeight] of rejectedWeights) {
+    const candidateWeight = candidateWeights.get(tag) || 0;
+    shared += Math.min(rejectedWeight, candidateWeight);
+    total += rejectedWeight;
+  }
+  return total === 0 ? 0 : shared / total;
+}
+
+// ["hpc", "parallel"] -> Map { hpc: 2, parallel: 1 }
+function tagWeights(tags) {
+  const weights = new Map();
+  tags.forEach((tag, index) => {
+    weights.set(tag, index === 0 ? 2 : 1);
+  });
+  return weights;
+}
+
+// The date from which you could realistically submit again.
+function readyToResubmitDate() {
+  const rejectionDate = parseDate(settings.rejectionDate);
+  return addDays(rejectionDate, settings.turnaroundWeeks * 7);
+}
+
+// "passed":  the deadline is already over
+// "too-soon": the deadline is before you'd be ready to resubmit
+// "ok":      you can make it
+function deadlineStatus(conference) {
+  const deadline = firstDeadline(conference);
+  if (deadline < TODAY) {
+    return "passed";
+  }
+  if (deadline < readyToResubmitDate()) {
+    return "too-soon";
+  }
+  return "ok";
+}
+
+
+// -----------------------------------------------------------------------------
+// Filtering and sorting
+// -----------------------------------------------------------------------------
+
+function matchesFilters(conference) {
+  if (settings.selectedCategories.size > 0) {
+    const hasSelectedCategory = conference.categories.some((tag) => settings.selectedCategories.has(tag));
+    if (!hasSelectedCategory) {
+      return false;
+    }
+  }
+
+  if (settings.searchText) {
+    const searchableText = [conference.short, conference.full, conference.location, conference.cycle, ...conference.categories]
+      .join(" ")
+      .toLowerCase();
+    if (!searchableText.includes(settings.searchText)) {
+      return false;
+    }
+  }
+
+  if (settings.hideImpossibleDeadlines && !isRejectedVenue(conference)) {
+    if (deadlineStatus(conference) !== "ok") {
+      return false;
+    }
+  }
+
+  // Paper deadline range. Dates are "YYYY-MM-DD" strings, so they compare correctly as text.
+  if (settings.deadlineFrom && conference.paper < settings.deadlineFrom) {
+    return false;
+  }
+  if (settings.deadlineTo && conference.paper > settings.deadlineTo) {
+    return false;
+  }
+
+  for (const [field, wantedValue] of Object.entries(settings.policyFilters)) {
+    if (conference.policy[field] !== wantedValue) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// Lower number = shown first.
+const STATUS_ORDER = { "ok": 0, "too-soon": 1, "passed": 2 };
+
+const SORTERS = {
+  // Reachable deadlines first, then the most similar venues, then the soonest.
+  relevance(a, b) {
+    if (isRejectedVenue(a) !== isRejectedVenue(b)) {
+      return isRejectedVenue(a) ? 1 : -1;
+    }
+    const statusDifference = STATUS_ORDER[deadlineStatus(a)] - STATUS_ORDER[deadlineStatus(b)];
+    if (statusDifference !== 0) {
+      return statusDifference;
+    }
+    const relevanceDifference = relevanceScore(b) - relevanceScore(a);
+    if (relevanceDifference !== 0) {
+      return relevanceDifference;
+    }
+    return a.paperDate - b.paperDate;
+  },
+
+  // Upcoming deadlines in order, passed ones at the bottom.
+  deadline(a, b) {
+    const aPassed = deadlineStatus(a) === "passed";
+    const bPassed = deadlineStatus(b) === "passed";
+    if (aPassed !== bPassed) {
+      return aPassed ? 1 : -1;
+    }
+    return firstDeadline(a) - firstDeadline(b);
+  },
+
+  notification(a, b) {
+    return dateOrFarFuture(a.notificationDate) - dateOrFarFuture(b.notificationDate);
+  },
+
+  conference(a, b) {
+    return dateOrFarFuture(a.conferenceStart) - dateOrFarFuture(b.conferenceStart);
+  },
+
+  name(a, b) {
+    return a.short.localeCompare(b.short) || a.paperDate - b.paperDate;
+  },
+};
+
+// Unknown dates sort last.
+function dateOrFarFuture(date) {
+  return date ? date.getTime() : Infinity;
+}
+
+function getVisibleConferences() {
+  const visible = conferences.filter(matchesFilters);
+  visible.sort(SORTERS[settings.sortBy]);
+  return visible;
+}
+
+// The default timeline: the most relevant conferences you can still make,
+// among those that pass the current filters.
+function automaticTimelinePicks() {
+  const candidates = getVisibleConferences().filter(
+    (conference) => !isRejectedVenue(conference) && deadlineStatus(conference) === "ok"
+  );
+  candidates.sort((a, b) => relevanceScore(b) - relevanceScore(a) || a.paperDate - b.paperDate);
+  const topPicks = candidates.slice(0, NUMBER_OF_AUTO_PICKS);
+  return new Set(topPicks.map((conference) => conference.id));
+}
+
+function getTimelineConferenceIds() {
+  return settings.timelineConferenceIds ?? automaticTimelinePicks();
+}
+
+
+// -----------------------------------------------------------------------------
+// Controls
+// -----------------------------------------------------------------------------
+
+function setUpControls() {
+  const venueOptions = venues.map(
+    (venue) => `<option value="${escapeHtml(venue.short)}">${escapeHtml(venue.short)} — ${escapeHtml(venue.full)}</option>`
+  );
+  element("rejected").innerHTML = `<option value="">— none —</option>` + venueOptions.join("");
+
+  // Show the saved settings.
+  element("rejected").value = settings.rejectedVenue;
+  element("rejectDate").value = settings.rejectionDate;
+  element("turnaround").value = settings.turnaroundWeeks;
+  element("sort").value = settings.sortBy;
+  element("hideInfeasible").checked = settings.hideImpossibleDeadlines;
+
+  // Update settings when a control changes, then redraw.
+  onChange("rejected", "change", (event) => {
+    settings.rejectedVenue = event.target.value;
+    settings.timelineConferenceIds = null; // re-pick for the new venue
+  });
+  onChange("rejectDate", "change", (event) => {
+    settings.rejectionDate = event.target.value || toIsoString(TODAY);
+  });
+  onChange("turnaround", "input", (event) => {
+    settings.turnaroundWeeks = Math.max(0, Number(event.target.value) || 0);
+  });
+  onChange("sort", "change", (event) => {
+    settings.sortBy = event.target.value;
+  });
+  onChange("hideInfeasible", "change", (event) => {
+    settings.hideImpossibleDeadlines = event.target.checked;
+  });
+  onChange("q", "input", (event) => {
+    settings.searchText = event.target.value.toLowerCase();
+  });
+  onChange("autoPick", "click", () => {
+    settings.timelineConferenceIds = null;
+  });
+  onChange("clearPick", "click", () => {
+    settings.timelineConferenceIds = new Set();
+  });
+
+  element("deadlineFrom").value = settings.deadlineFrom;
+  element("deadlineTo").value = settings.deadlineTo;
+  onChange("deadlineFrom", "change", (event) => {
+    settings.deadlineFrom = event.target.value;
+  });
+  onChange("deadlineTo", "change", (event) => {
+    settings.deadlineTo = event.target.value;
+  });
+
+  setUpPolicyFilters();
+  onChange("resetFilters", "click", resetFilters);
+
+  element("tags").addEventListener("click", handleCategoryClick);
+  element("table").addEventListener("click", handlePolicyToggle);
+  element("table").addEventListener("change", handleTimelineCheckbox);
+}
+
+// Builds one <select> per entry in POLICY_FILTERS.
+function setUpPolicyFilters() {
+  const container = element("policyFilters");
+
+  POLICY_FILTERS.forEach((filter, filterIndex) => {
+    // <option> values are strings, so store the option's position and look the real value up.
+    const options = filter.options
+      .map((option, optionIndex) => `<option value="${optionIndex}">${escapeHtml(option.label)}</option>`)
+      .join("");
+    container.insertAdjacentHTML("beforeend", `
+      <label>${escapeHtml(filter.label)}
+        <select data-filter-index="${filterIndex}"><option value="">Any</option>${options}</select>
+      </label>`);
+  });
+
+  container.addEventListener("change", (event) => {
+    const filter = POLICY_FILTERS[event.target.dataset.filterIndex];
+    if (event.target.value === "") {
+      delete settings.policyFilters[filter.field];
+    } else {
+      settings.policyFilters[filter.field] = filter.options[event.target.value].value;
+    }
+    saveSettings();
+    render();
+  });
+}
+
+function resetFilters() {
+  settings.selectedCategories.clear();
+  settings.deadlineFrom = "";
+  settings.deadlineTo = "";
+  settings.policyFilters = {};
+  settings.searchText = "";
+  settings.hideImpossibleDeadlines = false;
+  element("deadlineFrom").value = "";
+  element("deadlineTo").value = "";
+  element("q").value = "";
+  element("hideInfeasible").checked = false;
+}
+
+// Make each policy dropdown show the current setting, highlighted when in use.
+function renderPolicyFilters() {
+  for (const select of element("policyFilters").querySelectorAll("select")) {
+    const filter = POLICY_FILTERS[select.dataset.filterIndex];
+    const isActive = filter.field in settings.policyFilters;
+    if (isActive) {
+      const wanted = settings.policyFilters[filter.field];
+      select.value = String(filter.options.findIndex((option) => option.value === wanted));
+    } else {
+      select.value = "";
+    }
+    select.classList.toggle("active", isActive);
+  }
+}
+
+function onChange(elementId, eventName, updateSettings) {
+  element(elementId).addEventListener(eventName, (event) => {
+    updateSettings(event);
+    saveSettings();
+    render();
+  });
+}
+
+function handleCategoryClick(event) {
+  const category = event.target.dataset.category;
+  if (category === undefined) {
+    return;
+  }
+  if (category === "") {
+    settings.selectedCategories.clear();
+  } else if (settings.selectedCategories.has(category)) {
+    settings.selectedCategories.delete(category);
+  } else {
+    settings.selectedCategories.add(category);
+  }
+  saveSettings();
+  render();
+}
+
+function handlePolicyToggle(event) {
+  const conferenceId = event.target.dataset.togglePolicy;
+  if (!conferenceId) {
+    return;
+  }
+  if (settings.expandedConferenceIds.has(conferenceId)) {
+    settings.expandedConferenceIds.delete(conferenceId);
+  } else {
+    settings.expandedConferenceIds.add(conferenceId);
+  }
+  render();
+}
+
+function handleTimelineCheckbox(event) {
+  const conferenceId = event.target.dataset.timelineId;
+  if (!conferenceId) {
+    return;
+  }
+  // The first manual change freezes the automatic picks so you can edit them.
+  if (settings.timelineConferenceIds === null) {
+    settings.timelineConferenceIds = automaticTimelinePicks();
+  }
+  if (event.target.checked) {
+    settings.timelineConferenceIds.add(conferenceId);
+  } else {
+    settings.timelineConferenceIds.delete(conferenceId);
+  }
+  saveSettings();
+  render();
+}
+
+function renderCategoryButtons() {
+  const rejectedVenue = getRejectedVenue();
+  const buttons = [];
+
+  for (const [key, name] of Object.entries(CATEGORIES)) {
+    const classes = ["tag"];
+    if (settings.selectedCategories.has(key)) {
+      classes.push("on");
+    }
+    const isRejectedVenueCategory = rejectedVenue && rejectedVenue.categories.includes(key);
+    if (isRejectedVenueCategory) {
+      classes.push("match");
+    }
+    const tooltip = isRejectedVenueCategory ? `a category of ${rejectedVenue.short}` : "";
+    buttons.push(
+      `<button type="button" class="${classes.join(" ")}" data-category="${key}" title="${tooltip}">${escapeHtml(name)}</button>`
+    );
+  }
+
+  if (settings.selectedCategories.size > 0) {
+    buttons.push(`<button type="button" class="tag" data-category="">clear ✕</button>`);
+  }
+  element("tags").innerHTML = buttons.join("");
+}
+
+
+// -----------------------------------------------------------------------------
+// Table
+// -----------------------------------------------------------------------------
+
+function renderTable(visibleConferences, timelineIds) {
+  const hiddenCount = conferences.length - visibleConferences.length;
+  element("count").textContent = hiddenCount > 0
+    ? `(${visibleConferences.length} of ${conferences.length}, ${hiddenCount} hidden by filters)`
+    : `(${conferences.length})`;
+
+  const rows = [];
+  for (const conference of visibleConferences) {
+    rows.push(conferenceRow(conference, timelineIds.has(conference.id)));
+    if (settings.expandedConferenceIds.has(conference.id)) {
+      rows.push(policyRow(conference));
+    }
+  }
+  element("table").querySelector("tbody").innerHTML = rows.join("");
+}
+
+function conferenceRow(conference, isOnTimeline) {
+  const status = deadlineStatus(conference);
+  const rowClasses = [];
+  if (isRejectedVenue(conference)) {
+    rowClasses.push("rejected-row");
+  } else if (status !== "ok") {
+    rowClasses.push("infeasible");
+  }
+  if (status === "passed") {
+    rowClasses.push("passed");
+  }
+
+  const isExpanded = settings.expandedConferenceIds.has(conference.id);
+  const toggleLabel = isExpanded ? "hide ▴" : "policies ▾";
+
+  return `
+    <tr class="${rowClasses.join(" ")}">
+      <td>
+        <input type="checkbox" data-timeline-id="${conference.id}" ${isOnTimeline ? "checked" : ""}
+               aria-label="Show ${escapeHtml(displayName(conference))} on timeline">
+      </td>
+      <td class="nm">${nameCell(conference)}</td>
+      <td class="fitcell">${relevanceCell(conference)}</td>
+      <td class="dt">${tableDate(conference, conference.abstractDate)}</td>
+      <td class="dt paper">${tableDate(conference, conference.paperDate)}</td>
+      <td>${timeToPrepareCell(conference)}</td>
+      <td class="dt">${tableDate(conference, conference.notificationDate)}</td>
+      <td class="dt">${conferenceDatesText(conference)}</td>
+      <td>${escapeHtml(conference.location || "TBA")}</td>
+      <td><button class="expand" data-toggle-policy="${conference.id}">${toggleLabel}</button></td>
+    </tr>`;
+}
+
+// Dates we projected from last year are shown as "~Apr 24 '27" in a different style.
+function tableDate(conference, date) {
+  if (!date) {
+    return "—";
+  }
+  if (!conference.estimated) {
+    return formatDate(date);
+  }
+  const tooltip = `Guessed from ${escapeHtml(conference.basedOn)}. The call for papers is not out yet.`;
+  return `<span class="guessed-date" title="${tooltip}">~${formatDate(date)}</span>`;
+}
+
+function nameCell(conference) {
+  const title = conference.cfp
+    ? `<a href="${escapeHtml(conference.cfp)}" target="_blank" rel="noopener">${escapeHtml(displayName(conference))}</a>`
+    : escapeHtml(displayName(conference));
+
+  const estimatedBadge = conference.estimated
+    ? `<span class="est" title="Guessed from ${escapeHtml(conference.basedOn)}. The call for papers is not out yet.">guessed dates</span>`
+    : "";
+
+  const categoryTags = conference.categories
+    .map((tag) => `<span class="tag">${escapeHtml(CATEGORIES[tag] || tag)}</span>`)
+    .join("");
+
+  return `
+    <strong>${title}</strong>${estimatedBadge}
+    <span class="full">${escapeHtml(conference.full)}</span>
+    <span class="tagrow">${categoryTags}</span>`;
+}
+
+function relevanceCell(conference) {
+  if (isRejectedVenue(conference)) {
+    return `<small>rejected here</small>`;
+  }
+  const percent = Math.round(relevanceScore(conference) * 100);
+  return `<span class="fit"><i style="width:${percent}%"></i></span><span class="fitn">${percent}</span>`;
+}
+
+// How many weeks you have between being ready to resubmit and the deadline.
+function timeToPrepareCell(conference) {
+  const status = deadlineStatus(conference);
+  if (status === "passed") {
+    return `<span class="prep no">passed</span>`;
+  }
+  if (isRejectedVenue(conference)) {
+    return `<span class="prep">—</span>`;
+  }
+
+  const deadline = firstDeadline(conference);
+  const daysFromToday = daysBetween(TODAY, deadline);
+  const daysLeftToWrite = daysBetween(readyToResubmitDate(), deadline);
+
+  if (status === "too-soon") {
+    return `<span class="prep no">too soon</span><br><small>${daysFromToday}d left</small>`;
+  }
+
+  const weeks = (daysLeftToWrite / 7).toFixed(1);
+  const colorClass = daysLeftToWrite < 21 ? "tight" : "ok";
+  return `<span class="prep ${colorClass}">${weeks} wk</span><br><small>${daysFromToday}d left</small>`;
+}
+
+function conferenceDatesText(conference) {
+  const start = conference.conferenceStart;
+  const end = conference.conferenceEnd;
+  if (!start) {
+    return "TBA";
+  }
+  if (!end || end.getTime() === start.getTime()) {
+    return formatDate(start);
+  }
+  return `${formatDate(start, false)} – ${formatDate(end)}`;
+}
+
+function policyRow(conference) {
+  const policy = conference.policy || {};
+
+  let reviewText = policy.blind ? `${policy.blind}-blind` : "—";
+  if (policy.rebuttal === true) {
+    reviewText += " · rebuttal";
+  } else if (policy.rebuttal === false) {
+    reviewText += " · no rebuttal";
+  }
+
+  const items = [
+    policyItem("Page limit", escapeHtml(policy.pages)),
+    policyItem("References count toward limit?", yesNo(policy.refsCount)),
+    policyItem("Appendix", withSummary(appendixRuleLabel(policy.appendixRule), policy.appendix)),
+    policyItem("Review", escapeHtml(reviewText)),
+    policyItem("arXiv / preprints", withSummary(allowedLabel(policy.arxivAllowed), policy.arxiv)),
+    policyItem("Generative-AI policy", escapeHtml(policy.ai)),
+  ];
+  if (policy.other) {
+    items.push(policyItem("Other", escapeHtml(policy.other), true));
+  }
+  if (conference.notes) {
+    items.push(policyItem("Notes", escapeHtml(conference.notes), true));
+  }
+  if (conference.estimated) {
+    items.push(policyItem("Estimated", `Dates projected from ${escapeHtml(conference.basedOn)}. Check the CFP.`, true));
+  }
+  if (conference.cfp) {
+    const link = `<a href="${escapeHtml(conference.cfp)}" target="_blank" rel="noopener">${escapeHtml(conference.cfp)}</a>`;
+    items.push(policyItem("Call for papers", link, true));
+  }
+
+  return `
+    <tr class="policy-row">
+      <td></td>
+      <td colspan="9"><div class="policy">${items.join("")}</div></td>
+    </tr>`;
+}
+
+// "<b>Allowed</b> — details…", or just one of the two if the other is missing.
+function withSummary(summary, details) {
+  if (summary && details) {
+    return `<strong>${summary}</strong> — ${escapeHtml(details)}`;
+  }
+  if (summary) {
+    return `<strong>${summary}</strong>`;
+  }
+  return escapeHtml(details);
+}
+
+function allowedLabel(value) {
+  if (value === true) {
+    return "Allowed";
+  }
+  if (value === false) {
+    return "Not allowed";
+  }
+  return null;
+}
+
+function appendixRuleLabel(rule) {
+  const labels = {
+    "outside-limit": "Outside page limit",
+    "counts": "Counts toward page limit",
+    "not-allowed": "Not allowed",
+  };
+  return labels[rule] || null;
+}
+
+function policyItem(label, valueHtml, fullWidth = false) {
+  const value = valueHtml || "—";
+  return `<div class="${fullWidth ? "wide" : ""}"><b>${label}</b><span>${value}</span></div>`;
+}
+
+// For "do references count?": yes is bad (red), no is good (green).
+function yesNo(value) {
+  if (value === true) {
+    return `<span class="yes">yes</span>`;
+  }
+  if (value === false) {
+    return `<span class="no-c">no</span>`;
+  }
+  return "—";
+}
+
+
+// -----------------------------------------------------------------------------
+// Timeline
+// -----------------------------------------------------------------------------
+
+// Only conferences that are ticked AND pass the filters are drawn.
+function renderTimeline(timelineIds, visibleConferences) {
+  const container = element("timeline");
+  const pickedConferences = visibleConferences.filter((conference) => timelineIds.has(conference.id));
+
+  if (pickedConferences.length === 0) {
+    container.innerHTML = `<div class="tl-empty">Tick conferences below (or "Pick top 6") to see them on the timeline. Only conferences that match your filters are shown.</div>`;
+    return;
+  }
+
+  pickedConferences.sort((a, b) => firstDeadline(a) - firstDeadline(b));
+
+  // Show the conference that just rejected you as the first row, for reference.
+  const rejectedEdition = findRejectedEdition();
+  const rows = [...pickedConferences];
+  if (rejectedEdition && !timelineIds.has(rejectedEdition.id)) {
+    rows.unshift(rejectedEdition);
+  }
+
+  const { startMonth, endMonth, months } = monthRange(rows);
+
+  // Where a date falls across the timeline, as a percentage.
+  function positionPercent(date) {
+    return ((date - startMonth) / (endMonth - startMonth)) * 100;
+  }
+
+  const monthLabels = months.map((month) => {
+    const isJanuary = month.getMonth() === 0;
+    const isFirstColumn = month.getTime() === startMonth.getTime();
+    let text = month.toLocaleDateString("en-US", { month: "short" });
+    if (isJanuary || isFirstColumn) {
+      text += ` '${String(month.getFullYear()).slice(2)}`;
+    }
+    return `<div class="tl-month ${isJanuary ? "jan" : ""}">${text}</div>`;
+  });
+
+  const gridLines = months.map(() => "<div></div>").join("");
+
+  const verticalLines = [verticalLine("today", TODAY, "today", startMonth, endMonth, positionPercent)];
+  if (getRejectedVenue()) {
+    verticalLines.push(
+      verticalLine("ready", readyToResubmitDate(), "ready to resubmit", startMonth, endMonth, positionPercent)
+    );
+  }
+
+  const rowHtml = rows.map((conference) =>
+    timelineRow(conference, conference === rejectedEdition, positionPercent)
+  );
+
+  container.innerHTML = `
+    <div class="tl-inner">
+      <div class="tl-grid">${gridLines}</div>
+      ${verticalLines.join("")}
+      <div class="tl-months"><div></div><div class="track">${monthLabels.join("")}</div></div>
+      ${rowHtml.join("")}
+    </div>`;
+}
+
+// The edition of the rejected venue whose decision came out around the rejection date.
+function findRejectedEdition() {
+  if (!getRejectedVenue()) {
+    return null;
+  }
+  const rejectionDate = parseDate(settings.rejectionDate);
+  return conferences.find(
+    (conference) =>
+      isRejectedVenue(conference) &&
+      conference.notificationDate &&
+      Math.abs(daysBetween(conference.notificationDate, rejectionDate)) < 60
+  ) || null;
+}
+
+// Whole months covering today and every date of every row.
+function monthRange(rows) {
+  const allDates = [TODAY];
+  for (const conference of rows) {
+    const dates = [
+      conference.abstractDate,
+      conference.paperDate,
+      conference.notificationDate,
+      conference.conferenceStart,
+      conference.conferenceEnd,
+    ];
+    for (const date of dates) {
+      if (date) {
+        allDates.push(date);
+      }
+    }
+  }
+
+  const earliest = new Date(Math.min(...allDates));
+  const latest = new Date(Math.max(...allDates));
+  const startMonth = new Date(earliest.getFullYear(), earliest.getMonth(), 1);
+  const endMonth = new Date(latest.getFullYear(), latest.getMonth() + 1, 1);
+
+  const months = [];
+  const month = new Date(startMonth);
+  while (month < endMonth) {
+    months.push(new Date(month));
+    month.setMonth(month.getMonth() + 1);
+  }
+  return { startMonth, endMonth, months };
+}
+
+function verticalLine(cssClass, date, label, startMonth, endMonth, positionPercent) {
+  if (date < startMonth || date > endMonth) {
+    return "";
+  }
+  // The track starts after the name column (--label-w), so offset by it.
+  const left = `calc(var(--label-w) + (100% - var(--label-w)) * ${positionPercent(date) / 100})`;
+  return `<div class="tl-vline ${cssClass}" style="left:${left}"><span>${label}</span></div>`;
+}
+
+function timelineRow(conference, isRejectedEdition, positionPercent) {
+  // Every tooltip on a guessed row says so.
+  const guessNote = conference.estimated ? ` (guessed from ${conference.basedOn})` : "";
+
+  function marker(cssClass, date, label) {
+    if (!date) {
+      return "";
+    }
+    const tooltip = `${label}: ${formatDate(date)}${guessNote}`;
+    return `<i class="mk ${cssClass}" style="left:${positionPercent(date)}%" title="${escapeHtml(tooltip)}"></i>`;
+  }
+
+  function bar(cssClass, fromDate, toDate, tooltip) {
+    if (!fromDate || !toDate) {
+      return "";
+    }
+    const left = positionPercent(fromDate);
+    const width = Math.max(positionPercent(toDate) - left, 0.4);
+    return `<i class="bar ${cssClass}" style="left:${left}%;width:${width}%" title="${escapeHtml(tooltip)}"></i>`;
+  }
+
+  const rowClasses = ["tl-row"];
+  if (isRejectedEdition) {
+    rowClasses.push("rejected");
+  }
+  if (conference.estimated) {
+    rowClasses.push("estimated");
+  }
+  if (deadlineStatus(conference) === "passed") {
+    rowClasses.push("passed");
+  }
+
+  let label = escapeHtml(displayName(conference));
+  if (isRejectedEdition) {
+    label += " <small>✗</small>";
+  }
+  if (conference.estimated) {
+    label += ` <span class="est">guess</span>`;
+  }
+
+  const reviewTooltip = `Under review: ${formatDate(conference.paperDate)} → ${formatDate(conference.notificationDate)}${guessNote}`;
+  const conferenceTooltip = `${conference.short}: ${conferenceDatesText(conference)} · ${conference.location || ""}${guessNote}`;
+
+  return `
+    <div class="${rowClasses.join(" ")}">
+      <div class="name" title="${escapeHtml(conference.full)}">${label}</div>
+      <div class="track">
+        ${bar("rev", conference.paperDate, conference.notificationDate, reviewTooltip)}
+        ${bar("conf", conference.conferenceStart, conference.conferenceEnd, conferenceTooltip)}
+        ${marker("abs", conference.abstractDate, "Abstract")}
+        ${marker("dl", conference.paperDate, "Paper deadline")}
+        ${marker("note", conference.notificationDate, "Notification")}
+      </div>
+    </div>`;
+}
+
+
+// -----------------------------------------------------------------------------
+// Main
+// -----------------------------------------------------------------------------
+
+function render() {
+  const visibleConferences = getVisibleConferences();
+  const timelineIds = getTimelineConferenceIds();
+
+  renderCategoryButtons();
+  renderPolicyFilters();
+  renderTable(visibleConferences, timelineIds);
+  renderTimeline(timelineIds, visibleConferences);
+}
+
+setUpControls();
+render();

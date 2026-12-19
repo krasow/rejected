@@ -1,0 +1,28 @@
+short: SPAA
+year: 2027
+cycle: Cycle 2
+full: ACM Symposium on Parallelism in Algorithms and Architectures
+cfp: https://spaa.acm.org/?p=1424
+categories:
+  - theory
+  - parallel
+  - arch
+estimated: false
+basedOn: null
+abstract: '2027-01-22'
+paper: '2027-01-29'
+notification: '2027-04-10'
+confStart: '2027-06-05'
+confEnd: '2027-06-11'
+location: Atlanta, GA, USA (FCRC)
+policy:
+  pages: 10 pages ACM sigconf excl. title page, bibliography, appendix
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: Clearly marked appendix, not counted
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed; disseminate as usual
+  ai: Not addressed; ACM policies apply
+  other: Lightweight double-blind. Rebuttal Mar 22–24. Cycle 1 was Sep 25, 2026.

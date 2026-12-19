@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rejected. — where to resubmit next</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="container-fluid">
+  <header class="top">
+    <hgroup>
+      <h1>rejected<span class="dot">.</span></h1>
+      <p>Systems / HPC / parallel conference deadlines — and where your paper can go next.</p>
+    </hgroup>
+  </header>
+
+  <section class="controls">
+    <div class="grid">
+      <label>Rejected from
+        <select id="rejected"></select>
+      </label>
+      <label>Rejection date
+        <input type="date" id="rejectDate">
+      </label>
+      <label>Turnaround needed (weeks)
+        <input type="number" id="turnaround" min="0" max="26" step="1">
+      </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="relevance">Relevance to rejected venue</option>
+          <option value="deadline">Paper deadline</option>
+          <option value="notification">Author notification</option>
+          <option value="conference">Conference date</option>
+          <option value="name">Name</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid">
+      <input type="search" id="q" placeholder="Search name, location…" aria-label="Search">
+      <label class="inline"><input type="checkbox" role="switch" id="hideInfeasible"> Hide deadlines I can't make</label>
+    </div>
+    <div id="tags" class="tags" aria-label="Filter by category"></div>
+
+    <div class="filters">
+      <label>Paper deadline from
+        <input type="date" id="deadlineFrom">
+      </label>
+      <label>to
+        <input type="date" id="deadlineTo">
+      </label>
+      <!-- One dropdown per policy filter, built by app.js from POLICY_FILTERS -->
+      <div id="policyFilters" class="policy-filters"></div>
+      <button type="button" class="secondary outline sm" id="resetFilters">Reset filters</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h3>Timeline</h3>
+      <div class="legend">
+        <span><i class="lg abs"></i>abstract</span>
+        <span><i class="lg dl"></i>paper deadline</span>
+        <span><i class="lg rev"></i>under review</span>
+        <span><i class="lg note"></i>notification</span>
+        <span><i class="lg conf"></i>conference</span>
+        <span><i class="lg ready"></i>you can resubmit from</span>
+        <span><i class="lg guess"></i><b>dashed = guessed</b> (CFP not out, projected from last year)</span>
+      </div>
+      <div class="tl-actions">
+        <button class="secondary outline sm" id="autoPick">Pick top 6</button>
+        <button class="secondary outline sm" id="clearPick">Clear</button>
+      </div>
+    </div>
+    <div id="timeline" class="timeline"></div>
+    <p class="hint">Tick conferences in the table to compare them here. A review window ending <em>before</em> the next deadline means you can fall back again if rejected. Quick-reject / early-notification rounds (e.g. ASPLOS) are ignored.</p>
+  </section>
+
+  <section>
+    <div class="section-head"><h3>Conferences <small id="count"></small></h3></div>
+    <div class="overflow-auto">
+      <table class="striped" id="table">
+        <thead><tr>
+          <th></th><th>Conference</th><th>Fit</th><th>Abstract</th><th>Paper</th><th>Time to prep</th><th>Notification</th><th>Conference</th><th>Location</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint"><span class="guessed-date">~Apr 24 '27</span> <span class="est">guessed dates</span> = the call for papers is not out yet, so the dates are last year's shifted by a year. Always verify on the official call for papers.</p>
+  </section>
+
+  <footer class="foot">
+    <small>Made with AI as a personal brainstorming tool: dates and policies may be wrong, so always check the official call for papers. Wrong date or missing venue? Each conference is one YAML file in <a href="https://github.com/krasow/rejected/tree/main/conferences" target="_blank" rel="noopener"><code>conferences/</code></a> — pull requests welcome. Similar tools: <a href="https://sys-deadlines.github.io/" target="_blank" rel="noopener">sys-deadlines</a>, <a href="https://ccfddl.com/" target="_blank" rel="noopener">ccfddl</a>, <a href="http://www.wikicfp.com/" target="_blank" rel="noopener">WikiCFP</a>.</small>
+  </footer>
+</main>
+<script>
+  // Generated at build time from conferences/**/*.yaml
+  const CATEGORIES = {{ categories | dump | safe }};
+  const CONFERENCES = {{ conferences | dump | safe }};
+</script>
+<script src="app.js"></script>
+</body>
+</html>

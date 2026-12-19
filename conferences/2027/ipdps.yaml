@@ -1,0 +1,33 @@
+short: IPDPS
+year: 2027
+full: IEEE International Parallel and Distributed Processing Symposium
+cfp: https://www.ipdps.org/ipdps2027/2027-call-for-papers.html
+categories:
+  - parallel
+  - hpc
+  - distributed
+  - perf
+estimated: false
+basedOn: null
+abstract: '2026-10-01'
+paper: '2026-10-08'
+notification: '2026-12-18'
+confStart: '2027-06-01'
+confEnd: '2027-06-05'
+location: Bellevue (Seattle), WA, USA
+policy:
+  pages: 10 pages, IEEE 2-col, 10pt
+  refsCount: false
+  appendixRule: not-allowed
+  appendix: No appendices at submission; reproducibility appendix required after acceptance
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed, not considered prior work; keep anonymity (different title, no updates during review)
+  ai: >-
+    Allowed for presentation; disclose AI-generated text in acknowledgments; hallucinated refs →
+    rejection
+  other: >-
+    Early reject Nov 30; rebuttal for invited papers; first-round accept/revise/reject Dec 18;
+    revision due Jan 18; final decision Feb 2. Max 8 submissions/author.
+notes: 'Notification = first-round decision. Final decisions for revised papers: 2027-02-02.'

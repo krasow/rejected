@@ -1,0 +1,27 @@
+short: HiPC
+year: 2027
+full: IEEE International Conference on High Performance Computing, Data, and Analytics
+cfp: https://hipc.org/papers/
+categories:
+  - hpc
+  - parallel
+  - distributed
+estimated: true
+basedOn: HiPC 2026 (Bengaluru)
+abstract: '2027-07-01'
+paper: '2027-07-08'
+notification: '2027-09-18'
+confStart: '2027-12-16'
+confEnd: '2027-12-19'
+location: India (TBA)
+policy:
+  pages: 10 pages incl. references, IEEE 2-col
+  refsCount: true
+  appendixRule: null
+  appendix: null
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed; different title, no updates during review
+  ai: Language polishing OK; AI-generated text disclosed in acknowledgments
+  other: Shepherding round; up to 2 extra pages purchasable; JPDC special issue.

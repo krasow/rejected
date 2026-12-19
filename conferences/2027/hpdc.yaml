@@ -1,0 +1,31 @@
+short: HPDC
+year: 2027
+full: ACM International Symposium on High-Performance Parallel and Distributed Computing
+cfp: https://hpdc.sci.utah.edu/2027/calls-cfp.html
+categories:
+  - hpc
+  - distributed
+  - parallel
+  - storage
+  - cloud
+estimated: false
+basedOn: null
+abstract: '2027-01-11'
+paper: '2027-01-18'
+notification: '2027-03-30'
+confStart: '2027-06-07'
+confEnd: '2027-06-10'
+location: Atlanta, GA, USA (FCRC)
+policy:
+  pages: 11 pages, ACM sigconf (+1 camera-ready)
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: Optional Artifact Description appendix ≤2 pages (anonymized)
+  blind: double
+  rebuttal: false
+  arxivAllowed: true
+  arxiv: Allowed; use a different title, don't update during review
+  ai: 'ACM policy: allowed with disclosure'
+  other: >-
+    Early screening on first 2 pages (title/abstract/intro must fit). Two paper types: Regular;
+    Tools, Data & Operational Experience.

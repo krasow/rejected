@@ -1,0 +1,35 @@
+short: SC
+year: 2027
+full: International Conference for High Performance Computing, Networking, Storage and Analysis
+cfp: https://sc26.supercomputing.org/program/papers/
+categories:
+  - hpc
+  - parallel
+  - perf
+  - storage
+  - networking
+estimated: false
+basedOn: null
+abstract: '2027-03-25'
+paper: '2027-04-01'
+notification: '2027-07-01'
+confStart: '2027-11-14'
+confEnd: '2027-11-19'
+location: Denver, CO, USA
+policy:
+  pages: 10 pages, IEEE 2-col
+  refsCount: false
+  appendixRule: outside-limit
+  appendix: >-
+    Bibliography, checklist and AD/AE appendices not counted; AD appendix mandatory (~3 wks after
+    paper)
+  blind: double
+  rebuttal: true
+  arxivAllowed: true
+  arxiv: Allowed if not in another peer-reviewed venue
+  ai: May improve text; cannot be an author; AI-generated text disclosed in acknowledgments
+  other: >-
+    Paper deadline has no extensions. Mandatory AD appendix due Apr 28; rebuttal May 31–Jun 3;
+    optional AE appendix + mandatory badge application Jul 26; artifact freeze Aug 25; final paper
+    Aug 30. Reproducibility Initiative: AD/AE considered in review.
+notes: SC27 location/dates from third-party listings only.
