@@ -166,27 +166,56 @@ const venues = listUniqueVenues();
 
 
 // -----------------------------------------------------------------------------
-// Settings (saved in localStorage so they survive a reload)
+// Settings
+//
+// Settings are kept in two places:
+//   - the page URL, so you can share a link that opens on the same view
+//   - localStorage, so a plain visit picks up where you left off
+// A link with settings in it wins: it opens exactly the shared view.
 // -----------------------------------------------------------------------------
 
-function loadSettings() {
-  const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "{}");
+function defaultSettings() {
   return {
-    rejectedVenue: saved.rejectedVenue ?? "IPDPS",
-    rejectionDate: saved.rejectionDate ?? toIsoString(TODAY),
-    turnaroundWeeks: saved.turnaroundWeeks ?? 2,
-    sortBy: saved.sortBy ?? "relevance",
-    hideImpossibleDeadlines: saved.hideImpossibleDeadlines ?? false,
-    selectedCategories: new Set(saved.selectedCategories ?? []),
+    rejectedVenue: "IPDPS",
+    rejectionDate: toIsoString(TODAY),
+    turnaroundWeeks: 2,
+    sortBy: "relevance",
+    hideImpossibleDeadlines: false,
+    selectedCategories: new Set(),
     // null means "pick the best matches automatically"
-    timelineConferenceIds: saved.timelineConferenceIds ? new Set(saved.timelineConferenceIds) : null,
-    deadlineFrom: saved.deadlineFrom ?? "",
-    deadlineTo: saved.deadlineTo ?? "",
+    timelineConferenceIds: null,
+    deadlineFrom: "",
+    deadlineTo: "",
     // field -> chosen value, e.g. { arxivAllowed: true }. Missing field = "Any".
-    policyFilters: saved.policyFilters ?? {},
+    policyFilters: {},
     searchText: "",
     expandedConferenceIds: new Set(),
   };
+}
+
+function loadSettings() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.size > 0) {
+    return settingsFromUrl(urlParams);
+  }
+  return settingsFromStorage();
+}
+
+function settingsFromStorage() {
+  const loaded = defaultSettings();
+  const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "{}");
+
+  loaded.rejectedVenue = saved.rejectedVenue ?? loaded.rejectedVenue;
+  loaded.rejectionDate = saved.rejectionDate ?? loaded.rejectionDate;
+  loaded.turnaroundWeeks = saved.turnaroundWeeks ?? loaded.turnaroundWeeks;
+  loaded.sortBy = saved.sortBy ?? loaded.sortBy;
+  loaded.hideImpossibleDeadlines = saved.hideImpossibleDeadlines ?? loaded.hideImpossibleDeadlines;
+  loaded.selectedCategories = new Set(saved.selectedCategories ?? []);
+  loaded.timelineConferenceIds = saved.timelineConferenceIds ? new Set(saved.timelineConferenceIds) : null;
+  loaded.deadlineFrom = saved.deadlineFrom ?? "";
+  loaded.deadlineTo = saved.deadlineTo ?? "";
+  loaded.policyFilters = saved.policyFilters ?? {};
+  return loaded;
 }
 
 function saveSettings() {
@@ -203,6 +232,126 @@ function saveSettings() {
     timelineConferenceIds: settings.timelineConferenceIds ? [...settings.timelineConferenceIds] : null,
   };
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(toSave));
+  updateUrl();
+}
+
+
+// ---------- Settings in the URL ----------
+//
+// Example: ?rejected=IPDPS&weeks=3&cats=hpc,parallel&arxiv=true&from=2027-01-01
+// Only settings that differ from the defaults are written, to keep links short.
+
+// URL parameter name for each policy filter field.
+const POLICY_FILTER_PARAMS = {
+  arxivAllowed: "arxiv",
+  appendixRule: "appendix",
+  refsCount: "refs",
+  blind: "review",
+  rebuttal: "rebuttal",
+};
+
+function settingsFromUrl(urlParams) {
+  const loaded = defaultSettings();
+
+  if (urlParams.has("rejected")) {
+    loaded.rejectedVenue = urlParams.get("rejected");
+  }
+  if (urlParams.has("date")) {
+    loaded.rejectionDate = urlParams.get("date");
+  }
+  if (urlParams.has("weeks")) {
+    loaded.turnaroundWeeks = Math.max(0, Number(urlParams.get("weeks")) || 0);
+  }
+  if (urlParams.has("sort")) {
+    loaded.sortBy = urlParams.get("sort");
+  }
+  if (urlParams.get("hide") === "1") {
+    loaded.hideImpossibleDeadlines = true;
+  }
+  if (urlParams.has("cats")) {
+    loaded.selectedCategories = new Set(splitList(urlParams.get("cats")));
+  }
+  if (urlParams.has("show")) {
+    loaded.timelineConferenceIds = new Set(splitList(urlParams.get("show")));
+  }
+  loaded.deadlineFrom = urlParams.get("from") ?? "";
+  loaded.deadlineTo = urlParams.get("to") ?? "";
+  loaded.searchText = (urlParams.get("q") ?? "").toLowerCase();
+
+  // Policy filters: find the option whose value matches the text in the URL.
+  for (const filter of POLICY_FILTERS) {
+    const text = urlParams.get(POLICY_FILTER_PARAMS[filter.field]);
+    const option = filter.options.find((option) => String(option.value) === text);
+    if (option) {
+      loaded.policyFilters[filter.field] = option.value;
+    }
+  }
+  return loaded;
+}
+
+// "a,b,,c" -> ["a", "b", "c"]
+function splitList(text) {
+  return text.split(",").filter((item) => item !== "");
+}
+
+// Rewrite the address bar to match the current settings (without adding history entries).
+function updateUrl() {
+  const defaults = defaultSettings();
+  const urlParams = new URLSearchParams();
+
+  if (settings.rejectedVenue !== defaults.rejectedVenue) {
+    urlParams.set("rejected", settings.rejectedVenue);
+  }
+  if (settings.rejectionDate !== defaults.rejectionDate) {
+    urlParams.set("date", settings.rejectionDate);
+  }
+  if (settings.turnaroundWeeks !== defaults.turnaroundWeeks) {
+    urlParams.set("weeks", settings.turnaroundWeeks);
+  }
+  if (settings.sortBy !== defaults.sortBy) {
+    urlParams.set("sort", settings.sortBy);
+  }
+  if (settings.hideImpossibleDeadlines) {
+    urlParams.set("hide", "1");
+  }
+  if (settings.selectedCategories.size > 0) {
+    urlParams.set("cats", [...settings.selectedCategories].join(","));
+  }
+  if (settings.timelineConferenceIds !== null) {
+    urlParams.set("show", [...settings.timelineConferenceIds].join(","));
+  }
+  if (settings.deadlineFrom) {
+    urlParams.set("from", settings.deadlineFrom);
+  }
+  if (settings.deadlineTo) {
+    urlParams.set("to", settings.deadlineTo);
+  }
+  if (settings.searchText) {
+    urlParams.set("q", settings.searchText);
+  }
+  for (const [field, value] of Object.entries(settings.policyFilters)) {
+    urlParams.set(POLICY_FILTER_PARAMS[field], String(value));
+  }
+
+  // URLSearchParams escapes commas; leave them readable.
+  const query = urlParams.toString().replaceAll("%2C", ",");
+  const newUrl = window.location.pathname + (query ? "?" + query : "");
+  window.history.replaceState(null, "", newUrl);
+}
+
+// Copy the current link, and briefly show "Copied!" on the button.
+async function copyShareLink() {
+  const button = element("copyLink");
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    button.textContent = "Copied!";
+  } catch {
+    // Clipboard can be blocked (e.g. on file:// pages); the address bar has the link anyway.
+    button.textContent = "Copy it from the address bar";
+  }
+  setTimeout(() => {
+    button.textContent = "Copy link to this view";
+  }, 2000);
 }
 
 const settings = loadSettings();
@@ -374,7 +523,8 @@ function dateOrFarFuture(date) {
 
 function getVisibleConferences() {
   const visible = conferences.filter(matchesFilters);
-  visible.sort(SORTERS[settings.sortBy]);
+  // Fall back to relevance if the sort name is unknown (e.g. a mistyped link).
+  visible.sort(SORTERS[settings.sortBy] || SORTERS.relevance);
   return visible;
 }
 
@@ -409,6 +559,8 @@ function setUpControls() {
   element("rejectDate").value = settings.rejectionDate;
   element("turnaround").value = settings.turnaroundWeeks;
   element("sort").value = settings.sortBy;
+  element("q").value = settings.searchText;
+  element("copyLink").addEventListener("click", copyShareLink);
   element("hideInfeasible").checked = settings.hideImpossibleDeadlines;
 
   // Update settings when a control changes, then redraw.
@@ -1009,4 +1161,5 @@ function render() {
 }
 
 setUpControls();
+updateUrl();
 render();

@@ -12,6 +12,8 @@ main.container-fluid { max-width: 1500px; padding-top: 1.5rem; }
 .top .dot { color: var(--c-dl); }
 .controls { margin-bottom: 1.5rem; }
 .controls .grid { align-items: end; }
+.controls .inline-row { display: flex; align-items: center; gap: 1rem; justify-content: space-between; flex-wrap: wrap; }
+.controls .inline-row button { margin-bottom: var(--pico-spacing); }
 .controls label.inline { display: flex; align-items: center; gap: .5rem; margin-bottom: var(--pico-spacing); }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
 .tag {
@@ -21,6 +23,8 @@ main.container-fluid { max-width: 1500px; padding-top: 1.5rem; }
 }
 .tag.on { background: var(--pico-primary-background); color: var(--pico-primary-inverse); border-color: var(--pico-primary-background); }
 .tag.match { border-color: var(--pico-primary); color: var(--pico-primary); }
+/* Selected wins over "category of the rejected venue" */
+.tag.on.match { color: var(--pico-primary-inverse); }
 td .tag { cursor: default; font-size: .68rem; padding: 0 .45rem; }
 
 /* Filter row: deadline range + policy dropdowns */

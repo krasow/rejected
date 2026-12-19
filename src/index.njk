@@ -40,7 +40,10 @@
     </div>
     <div class="grid">
       <input type="search" id="q" placeholder="Search name, location…" aria-label="Search">
-      <label class="inline"><input type="checkbox" role="switch" id="hideInfeasible"> Hide deadlines I can't make</label>
+      <div class="inline-row">
+        <label class="inline"><input type="checkbox" role="switch" id="hideInfeasible"> Hide deadlines I can't make</label>
+        <button type="button" class="outline sm" id="copyLink" title="Everything you've set is in the page address">Copy link to this view</button>
+      </div>
     </div>
     <div id="tags" class="tags" aria-label="Filter by category"></div>
 
