@@ -9,6 +9,7 @@ estimated: true
 basedOn: IISWC 2026 (abstract May 14, paper May 21, notification Jul 27)
 abstract: '2027-05-14'
 paper: '2027-05-21'
+deadlineTimezone: null
 notification: '2027-07-27'
 confStart: null
 confEnd: null

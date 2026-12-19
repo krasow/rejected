@@ -106,6 +106,14 @@ function findProblems(conference, file, categories) {
     }
   }
 
+  const timezone = conference.deadlineTimezone;
+  if (timezone !== null && !/^(AoE|UTC([+-]\d{1,2}(:\d{2})?)?)$/.test(timezone)) {
+    problems.push(`deadlineTimezone must be AoE, UTC, or an offset like UTC-4 or UTC+5:30 (got "${timezone}")`);
+  }
+  if (!/^\d{2}:\d{2}$/.test(conference.deadlineTime)) {
+    problems.push(`deadlineTime must be HH:MM in 24-hour time, like "23:59" (got "${conference.deadlineTime}")`);
+  }
+
   if (conference.estimated && !conference.basedOn) {
     problems.push(`estimated conferences need "basedOn" (which edition the dates were projected from)`);
   }
@@ -127,6 +135,10 @@ export default function () {
       estimated: raw.estimated ?? false,
       basedOn: raw.basedOn ?? null,
       location: raw.location ?? null,
+      // Time zone of the deadlines, e.g. "AoE", "UTC", "UTC-4". null = unknown.
+      deadlineTimezone: raw.deadlineTimezone ?? null,
+      // Time of day of the deadlines in that time zone. Almost always 23:59.
+      deadlineTime: raw.deadlineTime ?? "23:59",
       notes: raw.notes ?? null,
       policy: {},
     };

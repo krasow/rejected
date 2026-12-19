@@ -96,6 +96,47 @@ const TODAY = parseDate(toIsoString(new Date()));
 
 
 // -----------------------------------------------------------------------------
+// Deadline time zones
+// -----------------------------------------------------------------------------
+
+// "AoE" -> -12, "UTC" -> 0, "UTC-4" -> -4, "UTC+5:30" -> 5.5
+function utcOffsetHours(timezone) {
+  if (timezone === "AoE") {
+    return -12; // Anywhere on Earth: the last place on Earth where it is still that day
+  }
+  if (timezone === "UTC") {
+    return 0;
+  }
+  const [, sign, hours, minutes] = timezone.match(/^UTC([+-])(\d{1,2})(?::(\d{2}))?$/);
+  const offset = Number(hours) + Number(minutes || 0) / 60;
+  return sign === "-" ? -offset : offset;
+}
+
+// The exact moment a deadline closes, or null if the time zone is unknown.
+function deadlineMoment(conference, isoDate) {
+  if (!isoDate || !conference.deadlineTimezone) {
+    return null;
+  }
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const [hour, minute] = conference.deadlineTime.split(":").map(Number);
+  const asIfUtc = Date.UTC(year, month - 1, day, hour, minute);
+  return new Date(asIfUtc - utcOffsetHours(conference.deadlineTimezone) * 60 * 60 * 1000);
+}
+
+// "23:59 AoE"
+function deadlineTimeLabel(conference) {
+  return `${conference.deadlineTime} ${conference.deadlineTimezone}`;
+}
+
+// "Wed, Apr 2, 6:59 AM" in the visitor's own time zone.
+function formatLocalTime(moment) {
+  return moment.toLocaleString("en-US", {
+    weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  });
+}
+
+
+// -----------------------------------------------------------------------------
 // Small HTML helpers
 // -----------------------------------------------------------------------------
 
@@ -787,7 +828,7 @@ function conferenceRow(conference, isOnTimeline) {
       <td class="nm">${nameCell(conference)}</td>
       <td class="fitcell">${relevanceCell(conference)}</td>
       <td class="dt">${tableDate(conference, conference.abstractDate)}</td>
-      <td class="dt paper">${tableDate(conference, conference.paperDate)}</td>
+      <td class="dt paper">${tableDate(conference, conference.paperDate)}${deadlineTimeNote(conference)}</td>
       <td>${timeToPrepareCell(conference)}</td>
       <td class="dt">${tableDate(conference, conference.notificationDate)}</td>
       <td class="dt">${conferenceDatesText(conference)}</td>
@@ -795,6 +836,16 @@ function conferenceRow(conference, isOnTimeline) {
       <td>${pageLimitCell(conference)}</td>
       <td><button class="expand" data-toggle-policy="${conference.id}">${toggleLabel}</button></td>
     </tr>`;
+}
+
+// Small "23:59 AoE" under the paper deadline; hover shows it in your own time.
+function deadlineTimeNote(conference) {
+  const moment = deadlineMoment(conference, conference.paper);
+  if (!moment) {
+    return "";
+  }
+  const tooltip = `= ${formatLocalTime(moment)} your time`;
+  return `<br><small class="tz" title="${escapeHtml(tooltip)}">${deadlineTimeLabel(conference)}</small>`;
 }
 
 // Dates we projected from last year are shown as "~Apr 24 '27" in a different style.
@@ -901,6 +952,7 @@ function policyRow(conference) {
     policyItem("References count toward limit?", yesNo(policy.refsCount)),
     policyItem("Appendix", withSummary(appendixRuleLabel(policy.appendixRule), policy.appendix)),
     policyItem("Review", escapeHtml(reviewText)),
+    policyItem("Deadline time", deadlineTimeDetails(conference)),
     policyItem("arXiv / preprints", withSummary(allowedLabel(policy.arxivAllowed), policy.arxiv)),
     policyItem("Generative-AI policy", escapeHtml(policy.ai)),
   ];
@@ -953,6 +1005,14 @@ function appendixRuleLabel(rule) {
     "not-allowed": "Not allowed",
   };
   return labels[rule] || null;
+}
+
+function deadlineTimeDetails(conference) {
+  const moment = deadlineMoment(conference, conference.paper);
+  if (!moment) {
+    return "Unknown, so check the CFP (usually 23:59 AoE)";
+  }
+  return `<strong>${deadlineTimeLabel(conference)}</strong> — paper due ${formatLocalTime(moment)} your time`;
 }
 
 function policyItem(label, valueHtml, fullWidth = false) {

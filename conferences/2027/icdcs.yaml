@@ -9,6 +9,7 @@ estimated: false
 basedOn: null
 abstract: '2027-01-06'
 paper: '2027-01-13'
+deadlineTimezone: AoE
 notification: '2027-04-18'
 confStart: '2027-07-05'
 confEnd: '2027-07-08'

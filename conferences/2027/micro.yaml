@@ -8,6 +8,7 @@ estimated: true
 basedOn: MICRO-59 (abstract Mar 31, paper Apr 7, notification Jul 7, 2026)
 abstract: '2027-03-31'
 paper: '2027-04-07'
+deadlineTimezone: UTC-4
 notification: '2027-07-07'
 confStart: null
 confEnd: null

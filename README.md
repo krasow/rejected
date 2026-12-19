@@ -26,6 +26,8 @@ basedOn: null                   # required if estimated, e.g. "SC26 (paper Apr 8
 
 abstract: 2027-03-25            # dates are YYYY-MM-DD, null if unknown
 paper: 2027-04-01               # required
+deadlineTimezone: AoE           # AoE | UTC | UTC-4 | UTC+5:30 ... null if unknown
+deadlineTime: "23:59"           # optional, defaults to 23:59
 notification: 2027-07-01
 confStart: 2027-11-14
 confEnd: 2027-11-19

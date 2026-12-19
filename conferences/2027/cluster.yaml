@@ -11,6 +11,7 @@ estimated: true
 basedOn: Cluster 2026 (abstract Apr 23, paper Apr 30 — both later extended a week)
 abstract: '2027-04-23'
 paper: '2027-04-30'
+deadlineTimezone: null
 notification: '2027-07-05'
 confStart: '2027-09-21'
 confEnd: '2027-09-24'

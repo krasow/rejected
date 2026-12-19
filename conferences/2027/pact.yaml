@@ -10,6 +10,7 @@ estimated: true
 basedOn: PACT 2026 (abstract Apr 17, paper Apr 24, notification Aug 5)
 abstract: '2027-04-17'
 paper: '2027-04-24'
+deadlineTimezone: null
 notification: '2027-08-05'
 confStart: null
 confEnd: null

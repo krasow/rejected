@@ -11,6 +11,7 @@ estimated: false
 basedOn: null
 abstract: null
 paper: '2027-01-19'
+deadlineTimezone: AoE
 notification: '2027-04-27'
 confStart: '2027-06-28'
 confEnd: '2027-07-01'

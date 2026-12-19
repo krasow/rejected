@@ -10,6 +10,8 @@ estimated: false
 basedOn: null
 abstract: null
 paper: '2026-10-30'
+deadlineTimezone: UTC
+deadlineTime: "21:00"
 notification: '2027-03-16'
 confStart: '2027-06-21'
 confEnd: '2027-06-25'

@@ -10,6 +10,7 @@ estimated: true
 basedOn: Euro-Par 2026 (abstract Feb 27, paper Mar 6 → extended Mar 13)
 abstract: '2027-02-27'
 paper: '2027-03-06'
+deadlineTimezone: null
 notification: '2027-04-30'
 confStart: '2027-08-23'
 confEnd: '2027-08-27'
