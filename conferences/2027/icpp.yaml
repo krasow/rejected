@@ -14,7 +14,7 @@ estimated: true
 basedOn: ICPP 2026 (abstract Apr 24, paper May 1, notification Jun 30)
 abstract: '2027-04-24'
 paper: '2027-05-01'
-deadlineTimezone: null
+deadlineTimezone: AoE
 notification: '2027-06-30'
 confStart: '2027-09-13'
 confEnd: '2027-09-17'
@@ -29,7 +29,7 @@ policy:
   rebuttal: null
   arxivAllowed: null
   arxiv: null
-  ai: Not stated; ACM policy applies
+  ai: Not stated in the CFP
   other: >-
     Tracks: Algorithms, Applications, Architecture, Multidisciplinary, Performance, Software,
     Quantum.

@@ -26,5 +26,5 @@ policy:
   rebuttal: true
   arxivAllowed: true
   arxiv: Allowed; must be disclosed on submission form
-  ai: Not stated; IEEE/ACM publisher policies apply
+  ai: Not stated in the CFP
   other: Author list frozen at abstract deadline. Deadlines in EDT, not AoE.

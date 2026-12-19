@@ -13,7 +13,7 @@ estimated: false
 basedOn: null
 abstract: '2026-12-01'
 paper: '2026-12-08'
-deadlineTimezone: null
+deadlineTimezone: AoE
 notification: '2027-02-01'
 confStart: '2027-05-24'
 confEnd: '2027-05-27'
@@ -26,8 +26,8 @@ policy:
   appendix: null
   blind: double
   rebuttal: false
-  arxivAllowed: true
-  arxiv: Not prior work; keep anonymity (different title, no updates)
+  arxivAllowed: null
+  arxiv: Not stated in the CFP or the manuscript instructions
   ai: 'IEEE policy: disclose AI-generated content in acknowledgments'
   other: 2 extra pages purchasable; separate Call for Artifacts; in-person required.
 notes: Dates shown are the extended deadlines.

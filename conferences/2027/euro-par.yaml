@@ -20,7 +20,7 @@ confEnd: '2027-08-27'
 location: Groningen, Netherlands
 policy:
   pageLimit: 14
-  pageNotes: Including references, Springer LNCS (single-column, so not comparable to 2-col limits)
+  pageNotes: 14 hard limit (12 recommended), including references; Springer LNCS single-column, so not comparable to 2-col limits
   refsCount: true
   appendixRule: null
   appendix: null

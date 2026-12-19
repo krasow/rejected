@@ -12,7 +12,7 @@ estimated: true
 basedOn: IISWC 2026 (abstract May 14, paper May 21, notification Jul 27)
 abstract: '2027-05-14'
 paper: '2027-05-21'
-deadlineTimezone: null
+deadlineTimezone: AoE
 notification: '2027-07-27'
 confStart: null
 confEnd: null
@@ -27,5 +27,5 @@ policy:
   rebuttal: true
   arxivAllowed: null
   arxiv: null
-  ai: Not stated; IEEE policy applies
+  ai: Not stated in the CFP
   other: Regular and Tools/Benchmark categories.

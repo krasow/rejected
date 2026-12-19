@@ -1,7 +1,7 @@
 short: ATC
 year: 2027
 full: ACM SIGOPS Annual Technical Conference (formerly USENIX ATC)
-cfp: https://atc.sigops.org/2027/
+cfp: https://atc.sigops.org/2027/call-for-papers/
 categories:
   - os
   - distributed
@@ -23,12 +23,14 @@ policy:
   pageLimit: 12
   pageNotes: Long papers; short papers 6 pages
   refsCount: false
-  appendixRule: outside-limit
-  appendix: Optional, outside page limit; reviewers not required to read
+  appendixRule: counts
+  appendix: Optional, but inside the page limit (limit excludes only references)
   blind: double
   rebuttal: true
   arxivAllowed: true
   arxiv: arXiv, tech reports, talks explicitly allowed
   ai: Papers entirely/substantively AI-generated not allowed; attest in HotCRP
-  other: Author response Apr 3–5. 2026 edition also required a 2-page extended abstract for screening.
-notes: USENIX ended ATC after 2025; ACM SIGOPS now runs it. Policies taken from the ATC 2026 CFP.
+  other: >-
+    Author response Apr 3–5. First review round judges only the first two pages. New in 2027: at
+    most 2 submissions per author. No deadline extensions.
+notes: USENIX ended ATC after 2025; ACM SIGOPS now runs it.

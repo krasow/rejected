@@ -10,14 +10,14 @@ rank:
   ccf: 'B'
   core: 'B'
 estimated: true
-basedOn: PACT 2026 (abstract Apr 17, paper Apr 24, notification Aug 5)
+basedOn: PACT 2026 (abstract Apr 17, paper Apr 24, notification Aug 5; deadlines were later extended to Apr 23 / Apr 30)
 abstract: '2027-04-17'
 paper: '2027-04-24'
 deadlineTimezone: null
 notification: '2027-08-05'
 confStart: null
 confEnd: null
-location: TBA (usually Oct)
+location: Tokyo, Japan
 policy:
   pageLimit: 10
   pageNotes: ACM sigconf; 12 camera-ready
@@ -28,5 +28,5 @@ policy:
   rebuttal: true
   arxivAllowed: true
   arxiv: Prior arXiv OK; don't publicize submitted version during review
-  ai: No venue-specific policy; ACM/IEEE policies apply
+  ai: Not stated in the CFP
   other: Research and Tools & Practical Experience papers. Non-accepted papers considered for posters.

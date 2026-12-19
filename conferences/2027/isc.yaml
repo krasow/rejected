@@ -11,9 +11,9 @@ rank:
   core: 'National/Regional'
 estimated: false
 basedOn: null
-abstract: '2026-12-14'
+abstract: '2026-12-21'
 paper: '2026-12-21'
-deadlineTimezone: null
+deadlineTimezone: AoE
 notification: '2027-03-15'
 confStart: '2027-06-07'
 confEnd: '2027-06-11'
@@ -32,4 +32,4 @@ policy:
   other: >-
     Rebuttal ~Mar 1. No deadline extension. IEEE Xplore open access (ISC pays). In-person +
     pre-recorded video.
-notes: 'CFP page ambiguous: abstract deadline may have been extended to Dec 21.'
+notes: Abstract deadline extended from Dec 14 to Dec 21 (same day as the full paper). Research paper sessions Jun 8–10.

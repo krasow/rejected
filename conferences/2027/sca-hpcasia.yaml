@@ -12,7 +12,7 @@ estimated: false
 basedOn: null
 abstract: '2026-10-26'
 paper: '2026-10-28'
-deadlineTimezone: null
+deadlineTimezone: AoE
 notification: '2026-12-11'
 confStart: '2027-03-01'
 confEnd: '2027-03-04'
@@ -27,5 +27,5 @@ policy:
   rebuttal: false
   arxivAllowed: null
   arxiv: null
-  ai: Not stated; ACM policy applies
+  ai: Not stated in the CFP
   other: One-pass review; APC covered by organizers.

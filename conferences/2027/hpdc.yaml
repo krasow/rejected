@@ -32,5 +32,5 @@ policy:
   arxiv: Allowed; use a different title, don't update during review
   ai: 'ACM policy: allowed with disclosure'
   other: >-
-    Early screening on first 2 pages (title/abstract/intro must fit). Two paper types: Regular;
-    Tools, Data & Operational Experience.
+    If submission volume is high, fit is first judged on the first two pages. Two paper types
+    (Regular; Tools, Data & Operational Experience): the last line of the title must state which.
