@@ -11,6 +11,8 @@ main.container-fluid { max-width: 1500px; padding-top: 1.5rem; }
 .top h1 { margin-bottom: .2rem; font-size: 2.4rem; letter-spacing: -0.03em; }
 .top .dot { color: var(--c-dl); }
 .controls { margin-bottom: 1.5rem; }
+.venue-prompt { margin: -.25rem 0 1rem; font-size: .9rem; color: var(--pico-primary); }
+#rejected.needs-choice { border-color: var(--pico-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pico-primary) 30%, transparent); }
 .controls .grid { align-items: end; }
 .controls .inline-row { display: flex; align-items: center; gap: 1rem; justify-content: space-between; flex-wrap: wrap; }
 .controls .inline-row button { margin-bottom: var(--pico-spacing); }

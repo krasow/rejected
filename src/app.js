@@ -217,7 +217,7 @@ const venues = listUniqueVenues();
 
 function defaultSettings() {
   return {
-    rejectedVenue: "IPDPS",
+    rejectedVenue: "", // "" = no venue picked yet
     rejectionDate: toIsoString(TODAY),
     turnaroundWeeks: 2,
     sortBy: "relevance",
@@ -572,6 +572,16 @@ const SORTERS = {
   },
 };
 
+// "Relevance" needs a rejected venue to compare against; without one, sort by deadline.
+// settings.sortBy is left alone, so picking a venue brings relevance back.
+function effectiveSort() {
+  const sortBy = SORTERS[settings.sortBy] ? settings.sortBy : "relevance";
+  if (sortBy === "relevance" && !getRejectedVenue()) {
+    return "deadline";
+  }
+  return sortBy;
+}
+
 // Unknown dates sort last.
 function dateOrFarFuture(date) {
   return date ? date.getTime() : Infinity;
@@ -580,7 +590,7 @@ function dateOrFarFuture(date) {
 function getVisibleConferences() {
   const visible = conferences.filter(matchesFilters);
   // Fall back to relevance if the sort name is unknown (e.g. a mistyped link).
-  visible.sort(SORTERS[settings.sortBy] || SORTERS.relevance);
+  visible.sort(SORTERS[effectiveSort()]);
   return visible;
 }
 
@@ -608,7 +618,7 @@ function setUpControls() {
   const venueOptions = venues.map(
     (venue) => `<option value="${escapeHtml(venue.short)}">${escapeHtml(venue.short)} — ${escapeHtml(venue.full)}</option>`
   );
-  element("rejected").innerHTML = `<option value="">— none —</option>` + venueOptions.join("");
+  element("rejected").innerHTML = `<option value="">— pick a venue —</option>` + venueOptions.join("");
 
   // Show the saved settings.
   element("rejected").value = settings.rejectedVenue;
@@ -901,6 +911,9 @@ function nameCell(conference) {
 }
 
 function relevanceCell(conference) {
+  if (!getRejectedVenue()) {
+    return "—";
+  }
   if (isRejectedVenue(conference)) {
     return `<small>rejected here</small>`;
   }
@@ -1231,10 +1244,22 @@ function timelineRow(conference, isRejectedEdition, positionPercent) {
 // Main
 // -----------------------------------------------------------------------------
 
+// Until a venue is picked: show a prompt, and make the sort dropdown say what it's really doing.
+function renderVenuePrompt() {
+  const hasVenue = Boolean(getRejectedVenue());
+  element("venuePrompt").hidden = hasVenue;
+  element("rejected").classList.toggle("needs-choice", !hasVenue);
+
+  const sortSelect = element("sort");
+  sortSelect.querySelector('option[value="relevance"]').disabled = !hasVenue;
+  sortSelect.value = effectiveSort();
+}
+
 function render() {
   const visibleConferences = getVisibleConferences();
   const timelineIds = getTimelineConferenceIds();
 
+  renderVenuePrompt();
   renderCategoryButtons();
   renderPolicyFilters();
   renderTable(visibleConferences, timelineIds);
