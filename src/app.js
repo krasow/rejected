@@ -772,6 +772,7 @@ function setUpControls() {
   element("sort").value = settings.sortBy;
   element("q").value = settings.searchText;
   element("copyLink").addEventListener("click", copyShareLink);
+  element("startOver").addEventListener("click", startOver);
   element("hideInfeasible").checked = settings.hideImpossibleDeadlines;
 
   // Update settings when a control changes, then redraw.
@@ -826,6 +827,16 @@ function setUpControls() {
   element("tags").addEventListener("click", handleCategoryClick);
   element("table").addEventListener("click", handlePolicyToggle);
   element("table").addEventListener("change", handleTimelineCheckbox);
+}
+
+// Forget everything: saved settings and the settings in the address.
+// Reloading the bare page then shows exactly what a first visit shows.
+function startOver() {
+  if (!confirm("Reset every setting, filter and tick to the defaults?")) {
+    return;
+  }
+  localStorage.removeItem(SETTINGS_STORAGE_KEY);
+  window.location.href = window.location.pathname;
 }
 
 // One "at least" dropdown per ranking list: Any / A* only / A or better / ...

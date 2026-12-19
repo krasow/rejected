@@ -45,7 +45,10 @@
       <input type="search" id="q" placeholder="Search name, location…" aria-label="Search">
       <div class="inline-row">
         <label class="inline"><input type="checkbox" role="switch" id="hideInfeasible"> Hide deadlines I can't make</label>
-        <button type="button" class="outline sm" id="copyLink" title="Everything you've set is in the page address">Copy link to this view</button>
+        <div class="link-actions">
+          <button type="button" class="outline sm" id="copyLink" title="Everything you've set is in the page address">Copy link to this view</button>
+          <button type="button" class="secondary outline sm" id="startOver" title="Forget every setting and tick, like a first visit">Start over</button>
+        </div>
       </div>
     </div>
     <div id="tags" class="tags" aria-label="Filter by category"></div>
