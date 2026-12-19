@@ -1,5 +1,19 @@
-**Conference(s):**
-**Link to the official call for papers:**
+## What does this PR do?
 
-- [ ] Dates are copied from the official CFP (or `estimated: true` with `basedOn` set)
-- [ ] `npm run build` passes
+- [ ] Adds a new conference
+- [ ] Updates dates (e.g. the call for papers was published)
+- [ ] Fixes policy info (page limit, appendix, arXiv, etc.)
+- [ ] Something else:
+
+**Conference(s):** <!-- e.g. SC '27 -->
+
+**Source:** <!-- link to the official call for papers, so the change can be checked -->
+
+## Checklist
+
+- [ ] Each conference is its own file at `conferences/<year>/<name>.yaml` (new conference? copy an existing file and edit it)
+- [ ] Dates are `YYYY-MM-DD`, and unknown values are `null`
+- [ ] Dates come from the official call for papers. If you guessed them from last year, set `estimated: true` and say where in `basedOn`
+- [ ] `categories` only uses keys from `conferences/categories.yaml`
+
+You don't need to build anything locally. A check runs automatically on this PR and points to any file with a problem.
