@@ -1,0 +1,51 @@
+name: SIGMOD
+year: 2028
+fullName: ACM SIGMOD International Conference on Management of Data
+cfp: https://2028.sigmod.org/calls/sigmod-research/
+rank:
+  ccf: 'A'
+categories:
+  - databases
+  - distributed
+  - storage
+deadlineTimezone: AoE
+confStart: '2028-06-17'
+confEnd: '2028-06-23'
+location: Seoul, South Korea
+policy:
+  pageLimit: 12
+  pageNotes: ACM sigconf 2-col, US Letter; references unlimited; 13 pages camera-ready (PACMMOD format)
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: Optional separate PDF, kept short; reviewers need not read it; not part of the camera-ready
+  blind: double
+  rebuttal: true
+  arxivAllowed: false
+  arxivNotes: Don't post during review; a version already on arXiv before submission need not be removed
+  aiNotes: AI used in the research must be described in the methods section; writing help needs no disclosure; AI can't be an author
+  other: >-
+    Abstract + conflicts due a week before the paper. Author feedback about two months after the
+    deadline; outcomes include revision (about a month to revise). Max 10 research submissions per author across all rounds and 3 per round; revisions don't count. A rejected paper can't
+    come back for a year. Artifacts required for Experimental & Analysis papers.
+notes: Notification is the first decision (accept, revise or reject). Published in PACMMOD.
+rounds:
+  - cycle: Round 1
+    abstractDeadline: '2027-01-10'
+    paperDeadline: '2027-01-17'
+    notification: '2027-04-25'
+    notes: Author feedback Mar 16–23, 2027. Revision due May 25, 2027; final decision Jun 18, 2027.
+  - cycle: Round 2
+    abstractDeadline: '2027-04-10'
+    paperDeadline: '2027-04-17'
+    notification: '2027-07-28'
+    notes: Author feedback Jun 14–25, 2027. Revision due Aug 27, 2027; final decision Sep 20, 2027.
+  - cycle: Round 3
+    abstractDeadline: '2027-07-10'
+    paperDeadline: '2027-07-17'
+    notification: '2027-10-23'
+    notes: Author feedback Sep 13–20, 2027. Revision due Nov 22, 2027; final decision Dec 16, 2027.
+  - cycle: Round 4
+    abstractDeadline: '2027-10-10'
+    paperDeadline: '2027-10-17'
+    notification: '2028-01-23'
+    notes: Author feedback Dec 14–21, 2027. Revision due Feb 22, 2028; final decision Mar 17, 2028.

@@ -1,0 +1,31 @@
+name: CIDR
+year: 2027
+fullName: Conference on Innovative Data Systems Research
+cfp: https://www.cidrdb.org/cidr2027/cfp.html
+rank:
+  ccf: 'B'
+categories:
+  - databases
+  - distributed
+  - storage
+paperDeadline: '2026-08-04'
+deadlineTimezone: UTC-7
+deadlineTime: "23:59"
+notification: '2026-10-06'
+confStart: '2027-01-24'
+confEnd: '2027-01-27'
+location: Amsterdam, Netherlands
+policy:
+  pageLimit: 6
+  pageNotes: ACM sigconf, 2-col; final version has no page limit and can be expanded
+  refsInLimit: true
+  appendix: counts
+  appendixNotes: Appendices must fit within the 6 pages
+  blind: single
+  other: >-
+    Papers (research or visionary / ongoing work) or demos (video, or description ≤6 pages).
+    Each person may be an author on at most one submission of any kind. At least one author must
+    attend in person. Camera-ready Dec 4, 2026.
+notes: >-
+  Deadlines are 11:59pm Pacific Time (PDT in August). No abstract deadline. CIDR 2028 not announced
+  yet.

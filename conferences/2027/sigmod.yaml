@@ -1,0 +1,37 @@
+# SIGMOD '27 Rounds 1-3 (deadlines Jan-Jul 2026) are over and left out.
+name: SIGMOD
+year: 2027
+fullName: ACM SIGMOD International Conference on Management of Data
+cfp: https://2027.sigmod.org/calls_papers_sigmod_research.shtml
+rank:
+  ccf: 'A'
+categories:
+  - databases
+  - distributed
+  - storage
+deadlineTimezone: AoE
+confStart: '2027-06-13'
+confEnd: '2027-06-18'
+location: Huntington Beach, CA, USA
+policy:
+  pageLimit: 12
+  pageNotes: ACM sigconf 2-col, US Letter; references unlimited; 13 pages camera-ready (PACMMOD format)
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: Optional separate PDF, kept short; reviewers need not read it; not part of the camera-ready
+  blind: double
+  rebuttal: true
+  arxivAllowed: false
+  arxivNotes: Don't post during review; a version already on arXiv before submission need not be removed
+  aiNotes: Must follow the ACM policy on AI use
+  other: >-
+    Abstract + conflicts due a week before the paper. Author feedback about two months after the
+    deadline; outcomes include revision (about a month to revise). Max 10 research submissions per author across all rounds; revisions don't count. A rejected paper can't
+    come back for a year.
+notes: Notification is the first decision (accept, revise or reject). Published in PACMMOD.
+rounds:
+  - cycle: Round 4
+    abstractDeadline: '2026-10-10'
+    paperDeadline: '2026-10-17'
+    notification: '2027-01-19'
+    notes: Author feedback Dec 10–17, 2026. Revision due Feb 19, 2027; final decision Mar 12, 2027.

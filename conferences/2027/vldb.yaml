@@ -1,0 +1,52 @@
+name: VLDB
+year: 2027
+fullName: International Conference on Very Large Data Bases (PVLDB Vol. 20)
+cfp: https://vldb.org/pvldb/volumes/20/submission/
+rank:
+  ccf: 'A'
+categories:
+  - databases
+  - distributed
+  - storage
+deadlineTimezone: UTC-8
+deadlineTime: "17:00"
+confStart: '2027-08-23'
+confEnd: '2027-08-27'
+location: Athens, Greece
+policy:
+  pageLimit: 12
+  pageNotes: >-
+    PVLDB template (ACM-based); 12 pages for Regular Research and Experiment, Analysis & Benchmark;
+    8 for Scalable Data Science; 6 for Vision. References unlimited
+  refsInLimit: false
+  appendix: counts
+  appendixNotes: Appendices and acknowledgements count toward the page limit
+  blind: single
+  arxivAllowed: true
+  arxivNotes: Posting on home pages and public repositories is allowed before and after review
+  aiNotes: Use must be documented per the PVLDB Code of Ethics; undisclosed use is content falsification
+  other: >-
+    Monthly deadlines (1st of each month, 5 PM Pacific); abstract mandatory by the 25th of the month
+    before. Decisions: accept, reject or revise; one revision allowed, due on the 1st of any of the
+    next 3 months. Max 2 submissions per author per month (12 per volume); revisions don't count.
+    A rejected paper cannot go back to the research tracks for a year. No rebuttal phase is described; the revision round
+    takes its place.
+notes: >-
+  Notification is the initial decision, "usually" by the 15th of the month after the deadline.
+  To be presented at VLDB 2027, a revised paper must be in by Jun 1, 2027 (acceptance by Jul 1);
+  later ones roll over to VLDB 2028. Vol. 20's last deadline is Mar 1, 2027; no Vol. 21 (VLDB 2028)
+  dates were published on vldb.org as of Dec 2026.
+# Vol. 20 deadlines run monthly from Apr 1, 2026; only the ones still ahead are listed.
+rounds:
+  - cycle: January
+    abstractDeadline: '2026-12-25'
+    paperDeadline: '2027-01-01'
+    notification: '2027-02-15'
+  - cycle: February
+    abstractDeadline: '2027-01-25'
+    paperDeadline: '2027-02-01'
+    notification: '2027-03-15'
+  - cycle: March
+    abstractDeadline: '2027-02-25'
+    paperDeadline: '2027-03-01'
+    notification: '2027-04-15'

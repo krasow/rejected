@@ -1,0 +1,37 @@
+name: PODS
+year: 2028
+fullName: ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems
+cfp: https://2028.sigmod.org/calls/pods-research/
+rank:
+  ccf: 'B'
+categories:
+  - databases
+  - theory
+deadlineTimezone: AoE
+confStart: '2028-06-17'
+confEnd: '2028-06-23'
+location: Seoul, South Korea
+policy:
+  pageLimit: 15
+  pageNotes: ACM acmsmall (review, anonymous); references unlimited
+  refsInLimit: false
+  appendix: outside-limit
+  appendixNotes: Optional, unlimited, submitted with the paper; read at the PC's discretion
+  blind: double
+  rebuttal: true
+  arxivNotes: The call says authors may post drafts on the web; arXiv isn't mentioned
+  aiNotes: Follow the ACM authorship policy, which covers generative AI
+  other: >-
+    Max 3 submissions per author per cycle and 5 across both cycles. Cycle 1 rejects can't go to Cycle 2 unless invited. Co-located with SIGMOD; published in PACMMOD.
+notes: Notification is the initial decision.
+rounds:
+  - cycle: Cycle 1
+    abstractDeadline: '2027-05-26'
+    paperDeadline: '2027-06-02'
+    notification: '2027-08-11'
+    notes: Rebuttal Jul 26–29, 2027. Revision due Aug 25, 2027; final decision Sep 1, 2027.
+  - cycle: Cycle 2
+    abstractDeadline: '2027-12-01'
+    paperDeadline: '2027-12-08'
+    notification: '2028-02-09'
+    notes: Rebuttal Jan 24–27, 2028. Revision due Feb 23, 2028; final decision Mar 1, 2028.
