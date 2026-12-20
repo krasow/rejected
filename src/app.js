@@ -768,7 +768,7 @@ function getTimelineConferenceIds() {
 
 function setUpControls() {
   const venueOptions = venues.map(
-    (venue) => `<option value="${escapeHtml(venue.name)}">${escapeHtml(venue.name)} — ${escapeHtml(venue.fullName)}</option>`
+    (venue) => `<option value="${escapeHtml(venue.name)}" title="${escapeHtml(venue.fullName)}">${escapeHtml(venue.name)}</option>`
   );
   element("rejected").innerHTML = `<option value="">— pick a venue —</option>` + venueOptions.join("");
 
