@@ -650,7 +650,7 @@ function automaticTimelinePicks() {
 }
 
 // -----------------------------------------------------------------------------
-// Resubmission chain (interval scheduling on a single machine)
+// Resubmission chain
 // -----------------------------------------------------------------------------
 //
 // A paper can only be under review at one venue at a time. So each conference
@@ -661,10 +661,14 @@ function automaticTimelinePicks() {
 // after another if every one of them rejects you, chosen from the conferences
 // you ticked.
 //
-// This is weighted interval scheduling: sort by notification date, and for each
-// conference find the best chain that ends with it. "Best" means the most
-// venues; ties go to the higher total relevance, then the higher total rank
-// (see rankPoints), then the earlier finish.
+// Each venue appears at most once: after a rejection, venues with rounds or
+// rolling deadlines (SIGMOD, VLDB, ASPLOS, ...) bar the paper from their later
+// rounds, usually for a year. That rule makes this more than plain interval
+// scheduling, so it searches every chain. The ticked list is short and chains are
+// only a few steps long, so that stays fast.
+//
+// "Best" means the most venues; ties go to the higher total relevance, then the
+// higher total rank (see rankPoints), then the earlier finish.
 
 // Both lists count equally: each list's top tier is worth 1 and the rest are
 // evenly spaced below it. CORE A* 1, A 0.75, B 0.5, C 0.25; CCF A 1, B 0.67, C 0.33.
@@ -688,44 +692,45 @@ function resubmissionChain(tickedConferences) {
     .filter((conference) => conference.notificationDate); // need a known end
   candidates.sort((a, b) => a.notificationDate - b.notificationDate);
 
-  // best[i] = { count, rank, relevance, previous } for the best chain ending at candidates[i]
-  const best = [];
-  candidates.forEach((conference, i) => {
-    let chosen = { count: 1, rank: rankPoints(conference), relevance: relevanceScore(conference), previous: -1 };
-    for (let j = 0; j < i; j++) {
-      const readyAgain = addDays(candidates[j].notificationDate, gapDays);
-      if (readyAgain > conference.paperDate) {
-        continue; // still under review at j (or revising) when this deadline hits
-      }
-      const option = {
-        count: best[j].count + 1,
-        rank: best[j].rank + rankPoints(conference),
-        relevance: best[j].relevance + relevanceScore(conference),
-        previous: j,
-      };
-      if (isBetterChain(option, chosen)) {
-        chosen = option;
-      }
-    }
-    best.push(chosen);
-  });
-
-  // Pick the best end point, then walk back through `previous`.
-  let endIndex = -1;
-  best.forEach((entry, i) => {
-    if (endIndex === -1 || isBetterChain(entry, best[endIndex])) {
-      endIndex = i;
-    }
-  });
+  let bestChain = [];
+  let bestScore = null;
+  const usedVenues = new Set();
   const chain = [];
-  for (let i = endIndex; i !== -1; i = best[i].previous) {
-    chain.unshift(candidates[i]);
+
+  // Try every way to extend `chain` with a later conference at a venue not used yet.
+  function extend(score, startIndex) {
+    if (chain.length > 0 && (bestScore === null || isBetterChain(score, bestScore))) {
+      bestChain = [...chain];
+      bestScore = score;
+    }
+    const last = chain[chain.length - 1];
+    // A later step has a later notification, so only look further down the sorted list.
+    for (let index = startIndex; index < candidates.length; index++) {
+      const conference = candidates[index];
+      if (usedVenues.has(conference.name)) {
+        continue;
+      }
+      // Still under review at the last venue (or revising) when this deadline hits.
+      if (last && addDays(last.notificationDate, gapDays) > conference.paperDate) {
+        continue;
+      }
+      chain.push(conference);
+      usedVenues.add(conference.name);
+      extend({
+        count: score.count + 1,
+        relevance: score.relevance + relevanceScore(conference),
+        rank: score.rank + rankPoints(conference),
+      }, index + 1);
+      usedVenues.delete(conference.name);
+      chain.pop();
+    }
   }
-  return chain;
+  extend({ count: 0, relevance: 0, rank: 0 }, 0);
+  return bestChain;
 }
 
-// Earlier entries win ties, and candidates are sorted by notification date,
-// so equal chains prefer the one that finishes first.
+// Chains are found in order of notification date and only a strictly better one
+// replaces the best so far, so equal chains prefer the one found first.
 function isBetterChain(a, b) {
   if (a.count !== b.count) {
     return a.count > b.count;
