@@ -639,13 +639,24 @@ function getVisibleConferences() {
 }
 
 // The default timeline: the most relevant conferences you can still make,
-// among those that pass the current filters.
+// among those that pass the current filters, at most one round per edition.
 function automaticTimelinePicks() {
   const candidates = getVisibleConferences().filter(
     (conference) => !isRejectedVenue(conference) && deadlineStatus(conference) === "ok"
   );
   candidates.sort((a, b) => relevanceScore(b) - relevanceScore(a) || a.paperDate - b.paperDate);
-  const topPicks = candidates.slice(0, NUMBER_OF_AUTO_PICKS);
+  // One round per edition (e.g. only the earliest makeable SIGMOD '28 round),
+  // so venues with many rounds don't fill every slot.
+  const seenEditions = new Set();
+  const onePerEdition = candidates.filter((conference) => {
+    const key = editionKey(conference);
+    if (seenEditions.has(key)) {
+      return false;
+    }
+    seenEditions.add(key);
+    return true;
+  });
+  const topPicks = onePerEdition.slice(0, NUMBER_OF_AUTO_PICKS);
   return new Set(topPicks.map((conference) => conference.id));
 }
 
