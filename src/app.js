@@ -1846,7 +1846,7 @@ function renderRoundPicker() {
   const latest = latestDecidedRound(rounds);
   const automatic = latest
     ? `Latest decided: ${displayName(latest)}${decidedText(latest)}`
-    : "Earlier edition · rejected today";
+    : "Not listed · use today's date";
   const options = rounds.map(
     (round) => `<option value="${escapeHtml(round.id)}">${escapeHtml(displayName(round) + decidedText(round))}</option>`
   );
