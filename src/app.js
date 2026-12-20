@@ -1702,23 +1702,27 @@ function renderTimeline(timelineIds, visibleConferences, chain) {
 }
 
 // The round of the rejected venue you were rejected from: the one picked in the
-// Round dropdown, else the latest one whose decision is already out. null when
-// none is (the data only has upcoming editions of most venues): then the
-// rejection is taken to be today.
+// Round dropdown, else the one whose decision date is closest to today. null when
+// no decision is within ROUND_MATCH_DAYS of today (the data only has upcoming
+// editions of most venues, so SC '26 isn't there and SC '27 decides in July):
+// then the rejection is taken to be today.
 function findRejectedEdition() {
   if (!getRejectedVenue()) {
     return null;
   }
   const rounds = conferences.filter((conference) => isRejectedVenue(conference));
   const picked = rounds.find((conference) => conference.id === settings.rejectedRoundId);
-  return picked || latestDecidedRound(rounds);
+  return picked || closestRound(rounds);
 }
 
-function latestDecidedRound(rounds) {
-  const decided = rounds
-    .filter((conference) => conference.notificationDate && conference.notificationDate <= TODAY)
-    .sort((a, b) => b.notificationDate - a.notificationDate);
-  return decided[0] || null;
+const ROUND_MATCH_DAYS = 60;
+
+function closestRound(rounds) {
+  const distance = (conference) => Math.abs(daysBetween(conference.notificationDate, TODAY));
+  const nearby = rounds
+    .filter((conference) => conference.notificationDate && distance(conference) <= ROUND_MATCH_DAYS)
+    .sort((a, b) => distance(a) - distance(b));
+  return nearby[0] || null;
 }
 
 // Whole months covering today and every date of every row.
@@ -1843,9 +1847,9 @@ function renderRoundPicker() {
   }
   const decidedText = (round) =>
     round.notificationDate ? ` · decision ${formatDate(round.notificationDate)}` : "";
-  const latest = latestDecidedRound(rounds);
-  const automatic = latest
-    ? `Latest decided: ${displayName(latest)}${decidedText(latest)}`
+  const closest = closestRound(rounds);
+  const automatic = closest
+    ? `Closest: ${displayName(closest)}${decidedText(closest)}`
     : "Not listed · use today's date";
   const options = rounds.map(
     (round) => `<option value="${escapeHtml(round.id)}">${escapeHtml(displayName(round) + decidedText(round))}</option>`
