@@ -156,3 +156,9 @@ tr.policy-row td { background: var(--pico-card-sectioning-background-color) !imp
 #table .rounds-toggle { display: block; padding: .1rem 0; margin-top: .2rem; }
 #table tr.round-row td { font-size: .85rem; padding-top: .3rem; padding-bottom: .3rem; }
 #table tr.round-row td.nm { color: var(--pico-muted-color); padding-left: 1.2rem; }
+
+/* "Pick top 6" after the venue or round changed under hand-picked ticks */
+#autoPick.attention {
+  border-color: var(--pico-primary); color: var(--pico-primary-inverse); background: var(--pico-primary-background);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pico-primary) 30%, transparent);
+}

@@ -807,10 +807,11 @@ function setUpControls() {
   onChange("rejected", "change", (event) => {
     settings.rejectedVenue = event.target.value;
     settings.rejectedRoundId = "";
-    settings.timelineConferenceIds = null; // re-pick for the new venue
+    markTimelineStale();
   });
   onChange("rejectedRound", "change", (event) => {
     settings.rejectedRoundId = event.target.value;
+    markTimelineStale();
   });
   onChange("turnaround", "input", (event) => {
     settings.turnaroundWeeks = Math.max(0, Number(event.target.value) || 0);
@@ -826,6 +827,7 @@ function setUpControls() {
   });
   onChange("autoPick", "click", () => {
     settings.timelineConferenceIds = null;
+    timelineIsStale = false;
   });
   onChange("chainPick", "click", () => {
     // Untick everything that isn't part of the chain.
@@ -834,6 +836,7 @@ function setUpControls() {
   });
   onChange("clearPick", "click", () => {
     settings.timelineConferenceIds = new Set();
+    timelineIsStale = false;
   });
 
   element("deadlineFrom").value = settings.deadlineFrom;
@@ -961,6 +964,25 @@ function renderPolicyFilters() {
     }
     select.classList.toggle("active", isActive);
   }
+}
+
+// True when the venue or round changed after you ticked conferences yourself: your
+// ticks are kept, and "Pick top 6" is highlighted to re-pick for the new choice.
+// Automatic picks (nothing ticked by hand) follow the change on their own.
+let timelineIsStale = false;
+
+function markTimelineStale() {
+  if (settings.timelineConferenceIds !== null) {
+    timelineIsStale = true;
+  }
+}
+
+function renderPickButton() {
+  const button = element("autoPick");
+  button.classList.toggle("attention", timelineIsStale);
+  button.title = timelineIsStale
+    ? "You changed the venue or round: replace your ticks with the top 6 for it"
+    : "Replace your ticks with the 6 most relevant conferences you can still make";
 }
 
 function onChange(elementId, eventName, updateSettings) {
@@ -1848,6 +1870,7 @@ function render() {
 
   renderVenuePrompt();
   renderRoundPicker();
+  renderPickButton();
   renderCategoryButtons();
   renderRankFilters();
   renderPolicyFilters();
