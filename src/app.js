@@ -233,7 +233,8 @@ const venues = listUniqueVenues();
 function defaultSettings() {
   return {
     rejectedVenue: "", // "" = no venue picked yet
-    // Which round of the rejected venue, by conference id. "" = work it out from the rejection date.
+    // Which round of the rejected venue: a conference id, "today" (a round not in the
+    // data, rejected today), or "" = the round decided closest to today.
     rejectedRoundId: "",
     turnaroundWeeks: 0,
     sortBy: "relevance",
@@ -1711,6 +1712,9 @@ function findRejectedEdition() {
     return null;
   }
   const rounds = conferences.filter((conference) => isRejectedVenue(conference));
+  if (settings.rejectedRoundId === "today") {
+    return null;
+  }
   const picked = rounds.find((conference) => conference.id === settings.rejectedRoundId);
   return picked || closestRound(rounds);
 }
@@ -1847,15 +1851,13 @@ function renderRoundPicker() {
   }
   const decidedText = (round) =>
     round.notificationDate ? ` · decision ${formatDate(round.notificationDate)}` : "";
-  const closest = closestRound(rounds);
-  const automatic = closest
-    ? `Closest: ${displayName(closest)}${decidedText(closest)}`
-    : "Not listed · use today's date";
   const options = rounds.map(
     (round) => `<option value="${escapeHtml(round.id)}">${escapeHtml(displayName(round) + decidedText(round))}</option>`
   );
-  select.innerHTML = `<option value="">${escapeHtml(automatic)}</option>` + options.join("");
-  select.value = rounds.some((round) => round.id === settings.rejectedRoundId) ? settings.rejectedRoundId : "";
+  options.push(`<option value="today">Not listed · use today's date</option>`);
+  select.innerHTML = options.join("");
+  // Show the round in use: the one you picked, else the closest (see findRejectedEdition).
+  select.value = findRejectedEdition()?.id ?? "today";
 }
 
 function renderVenuePrompt() {
