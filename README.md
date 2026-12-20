@@ -18,7 +18,7 @@ Each conference edition is one file: `conferences/<year>/<name>.yaml`. The year 
 name: SC                        # required
 fullName: International Conference for High Performance Computing, ...   # required
 year: 2027                      # required, must match the folder
-cycle: Spring                   # for multi-deadline venues
+cycle: Spring                   # for a venue whose cycles have separate calls; see "rounds" below
 cfp: https://...
 categories: [hpc, parallel]     # required, from categories.yaml; the first counts double for relevance
 rank:
@@ -52,6 +52,25 @@ policy:
   other: ...
 
 notes: Anything uncertain.
+```
+
+### Several deadlines for one edition
+
+For venues with rounds or rolling deadlines (SIGMOD, PODS, VLDB), use one file and list the deadlines under `rounds:`. Everything at the top is shared, and each round becomes its own row on the site. A round may set only `cycle` (required), the date fields, `estimated`, `basedOn` and `notes` (added after the shared notes). See [`conferences/2028/sigmod.yaml`](conferences/2028/sigmod.yaml).
+
+```yaml
+name: SIGMOD
+year: 2028
+# ...shared fields: fullName, cfp, categories, rank, deadlineTimezone, confStart, policy...
+rounds:
+  - cycle: Round 1
+    abstractDeadline: 2027-01-10
+    paperDeadline: 2027-01-17
+    notification: 2027-04-25
+    notes: Author feedback Mar 16–23, 2027.
+  - cycle: Round 2
+    paperDeadline: 2027-04-17
+    # ...
 ```
 
 When a CFP is published, update the dates, set `estimated: false`, and link the CFP in your PR.

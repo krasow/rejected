@@ -13,8 +13,12 @@ const DATE_FIELDS = ["abstractDeadline", "paperDeadline", "notification", "confS
 const REQUIRED_FIELDS = ["name", "year", "fullName", "categories", "paperDeadline"];
 const TOP_LEVEL_FIELDS = [
   "name", "fullName", "year", "cycle", "cfp", "categories", "rank", "estimated", "basedOn",
-  ...DATE_FIELDS, "deadlineTimezone", "deadlineTime", "location", "policy", "notes",
+  ...DATE_FIELDS, "deadlineTimezone", "deadlineTime", "location", "policy", "notes", "rounds",
 ];
+// A venue with several deadlines for one edition (SIGMOD rounds, VLDB's monthly deadlines)
+// lists them under "rounds:". Each round becomes its own conference entry: the shared fields
+// from the top of the file plus the round's own fields. A round's notes are added after the shared notes.
+const ROUND_FIELDS = ["cycle", ...DATE_FIELDS, "estimated", "basedOn", "notes"];
 const RANK_FIELDS = ["ccf", "core"];
 // Fields ending in "Notes" (and "other") are free text for the policies panel.
 // The rest have fixed values and drive the filters.
@@ -164,41 +168,76 @@ export default function () {
   const allProblems = [];
 
   for (const file of findConferenceFiles()) {
-    const raw = yaml.load(fs.readFileSync(file, "utf8")) || {};
-
-    const conference = {
-      ...raw,
-      cycle: raw.cycle ?? null,
-      estimated: raw.estimated ?? false,
-      basedOn: raw.basedOn ?? null,
-      location: raw.location ?? null,
-      // Time zone of the deadlines, e.g. "AoE", "UTC", "UTC-4". null = unknown.
-      deadlineTimezone: raw.deadlineTimezone ?? null,
-      // Time of day of the deadlines in that time zone. Almost always 23:59.
-      deadlineTime: raw.deadlineTime ?? "23:59",
-      notes: raw.notes ?? null,
-      rank: {
-        ccf: raw.rank?.ccf ?? null,
-        core: raw.rank?.core ?? null,
-      },
-      policy: {},
-    };
-    for (const field of DATE_FIELDS) {
-      conference[field] = normalizeDate(raw[field]);
+    const fileData = yaml.load(fs.readFileSync(file, "utf8")) || {};
+    for (const { raw, label } of expandRounds(fileData, file, allProblems)) {
+      const conference = buildConference(raw);
+      const problems = findProblems(conference, raw, file, categories);
+      for (const problem of problems) {
+        allProblems.push(`  ${label}: ${problem}`);
+      }
+      conferences.push(conference);
     }
-    for (const field of POLICY_FIELDS) {
-      conference.policy[field] = raw.policy?.[field] ?? null;
-    }
-
-    const problems = findProblems(conference, raw, file, categories);
-    for (const problem of problems) {
-      allProblems.push(`  ${file}: ${problem}`);
-    }
-    conferences.push(conference);
   }
 
   if (allProblems.length > 0) {
     throw new Error(`Conference data has problems:\n${allProblems.join("\n")}`);
   }
   return conferences;
+}
+
+// One file -> one or more { raw, label } entries (one per round, if it has rounds).
+function expandRounds(fileData, file, allProblems) {
+  const { rounds, ...shared } = fileData;
+  if (rounds === undefined) {
+    return [{ raw: shared, label: file }];
+  }
+  if (!Array.isArray(rounds) || rounds.length === 0) {
+    allProblems.push(`  ${file}: "rounds" must be a list with at least one round`);
+    return [];
+  }
+  if (shared.cycle) {
+    allProblems.push(`  ${file}: put "cycle" in each round, not at the top of a file with rounds`);
+  }
+  return rounds.map((round, index) => {
+    const label = `${file} (round ${index + 1}${round?.cycle ? `, "${round.cycle}"` : ""})`;
+    for (const field of Object.keys(round ?? {})) {
+      if (!ROUND_FIELDS.includes(field)) {
+        allProblems.push(`  ${label}: unknown round field "${field}" (allowed: ${ROUND_FIELDS.join(", ")})`);
+      }
+    }
+    if (!round?.cycle) {
+      allProblems.push(`  ${label}: each round needs a "cycle" name, like "Round 1" or "January"`);
+    }
+    // Only round fields are merged (unknown ones are reported above, not again).
+    const roundFields = Object.fromEntries(Object.entries(round ?? {}).filter(([field]) => ROUND_FIELDS.includes(field)));
+    const notes = [shared.notes, round?.notes].filter(Boolean).join(" ") || undefined;
+    return { raw: { ...shared, ...roundFields, notes }, label };
+  });
+}
+
+function buildConference(raw) {
+  const conference = {
+    ...raw,
+    cycle: raw.cycle ?? null,
+    estimated: raw.estimated ?? false,
+    basedOn: raw.basedOn ?? null,
+    location: raw.location ?? null,
+    // Time zone of the deadlines, e.g. "AoE", "UTC", "UTC-4". null = unknown.
+    deadlineTimezone: raw.deadlineTimezone ?? null,
+    // Time of day of the deadlines in that time zone. Almost always 23:59.
+    deadlineTime: raw.deadlineTime ?? "23:59",
+    notes: raw.notes ?? null,
+    rank: {
+      ccf: raw.rank?.ccf ?? null,
+      core: raw.rank?.core ?? null,
+    },
+    policy: {},
+  };
+  for (const field of DATE_FIELDS) {
+    conference[field] = normalizeDate(raw[field]);
+  }
+  for (const field of POLICY_FIELDS) {
+    conference.policy[field] = raw.policy?.[field] ?? null;
+  }
+  return conference;
 }
