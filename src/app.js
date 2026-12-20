@@ -233,6 +233,8 @@ const venues = listUniqueVenues();
 function defaultSettings() {
   return {
     rejectedVenue: "", // "" = no venue picked yet
+    // Which round of the rejected venue, by conference id. "" = work it out from the rejection date.
+    rejectedRoundId: "",
     rejectionDate: toIsoString(TODAY),
     turnaroundWeeks: 0,
     sortBy: "relevance",
@@ -266,6 +268,7 @@ function settingsFromStorage() {
   const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "{}");
 
   loaded.rejectedVenue = saved.rejectedVenue ?? loaded.rejectedVenue;
+  loaded.rejectedRoundId = saved.rejectedRoundId ?? "";
   loaded.rejectionDate = saved.rejectionDate ?? loaded.rejectionDate;
   loaded.turnaroundWeeks = saved.turnaroundWeeks ?? loaded.turnaroundWeeks;
   loaded.sortBy = saved.sortBy ?? loaded.sortBy;
@@ -288,6 +291,7 @@ function settingsFromStorage() {
 function saveSettings() {
   const toSave = {
     rejectedVenue: settings.rejectedVenue,
+    rejectedRoundId: settings.rejectedRoundId,
     rejectionDate: settings.rejectionDate,
     turnaroundWeeks: settings.turnaroundWeeks,
     sortBy: settings.sortBy,
@@ -324,6 +328,9 @@ function settingsFromUrl(urlParams) {
 
   if (urlParams.has("rejected")) {
     loaded.rejectedVenue = urlParams.get("rejected");
+  }
+  if (urlParams.has("round")) {
+    loaded.rejectedRoundId = urlParams.get("round");
   }
   if (urlParams.has("date")) {
     loaded.rejectionDate = urlParams.get("date");
@@ -381,6 +388,9 @@ function updateUrl() {
 
   if (settings.rejectedVenue !== defaults.rejectedVenue) {
     urlParams.set("rejected", settings.rejectedVenue);
+  }
+  if (settings.rejectedRoundId) {
+    urlParams.set("round", settings.rejectedRoundId);
   }
   if (settings.rejectionDate !== defaults.rejectionDate) {
     urlParams.set("date", settings.rejectionDate);
@@ -801,7 +811,17 @@ function setUpControls() {
   // Update settings when a control changes, then redraw.
   onChange("rejected", "change", (event) => {
     settings.rejectedVenue = event.target.value;
+    settings.rejectedRoundId = "";
     settings.timelineConferenceIds = null; // re-pick for the new venue
+  });
+  onChange("rejectedRound", "change", (event) => {
+    settings.rejectedRoundId = event.target.value;
+    // You heard back when that round's decisions came out.
+    const round = conferences.find((conference) => conference.id === settings.rejectedRoundId);
+    if (round?.notification) {
+      settings.rejectionDate = round.notification;
+      element("rejectDate").value = round.notification;
+    }
   });
   onChange("rejectDate", "change", (event) => {
     settings.rejectionDate = event.target.value || toIsoString(TODAY);
@@ -1673,18 +1693,27 @@ function renderTimeline(timelineIds, visibleConferences, chain) {
     </div>`;
 }
 
-// The edition of the rejected venue whose decision came out around the rejection date.
+// The round of the rejected venue you were rejected from: the one picked in the
+// Round dropdown, else the one whose decision came out closest to (and not well after)
+// the rejection date. Venues with rounds a month apart (VLDB) have several near it.
 function findRejectedEdition() {
   if (!getRejectedVenue()) {
     return null;
   }
+  const picked = conferences.find(
+    (conference) => conference.id === settings.rejectedRoundId && isRejectedVenue(conference)
+  );
+  if (picked) {
+    return picked;
+  }
   const rejectionDate = parseDate(settings.rejectionDate);
-  return conferences.find(
-    (conference) =>
-      isRejectedVenue(conference) &&
-      conference.notificationDate &&
-      Math.abs(daysBetween(conference.notificationDate, rejectionDate)) < 60
-  ) || null;
+  // Days from the decision to your rejection date: a decision can't reject you before it comes out.
+  const daysSinceDecision = (conference) => daysBetween(conference.notificationDate, rejectionDate);
+  const nearby = conferences
+    .filter((conference) => isRejectedVenue(conference) && conference.notificationDate)
+    .filter((conference) => daysSinceDecision(conference) >= -7 && daysSinceDecision(conference) < 60)
+    .sort((a, b) => Math.abs(daysSinceDecision(a)) - Math.abs(daysSinceDecision(b)));
+  return nearby[0] || null;
 }
 
 // Whole months covering today and every date of every row.
@@ -1794,6 +1823,26 @@ function timelineRow(conference, isRejectedEdition, positionPercent, chainStep) 
 // -----------------------------------------------------------------------------
 
 // Until a venue is picked: show a prompt, and make the sort dropdown say what it's really doing.
+// "Round" dropdown next to "Rejected from". Always there so the layout doesn't jump;
+// greyed out unless the rejected venue has more than one round or edition.
+function renderRoundPicker() {
+  const select = element("rejectedRound");
+  const rounds = conferences
+    .filter((conference) => isRejectedVenue(conference))
+    .sort((a, b) => a.paperDate - b.paperDate);
+  select.disabled = rounds.length < 2;
+  if (select.disabled) {
+    const reason = rounds.length === 1 ? "Only one" : "Pick a venue first";
+    select.innerHTML = `<option value="">${reason}</option>`;
+    return;
+  }
+  const options = rounds.map(
+    (round) => `<option value="${escapeHtml(round.id)}">${escapeHtml(displayName(round))}</option>`
+  );
+  select.innerHTML = `<option value="">From rejection date</option>` + options.join("");
+  select.value = rounds.some((round) => round.id === settings.rejectedRoundId) ? settings.rejectedRoundId : "";
+}
+
 function renderVenuePrompt() {
   const hasVenue = Boolean(getRejectedVenue());
   element("venuePrompt").hidden = hasVenue;
@@ -1809,6 +1858,7 @@ function render() {
   const timelineIds = getTimelineConferenceIds();
 
   renderVenuePrompt();
+  renderRoundPicker();
   renderCategoryButtons();
   renderRankFilters();
   renderPolicyFilters();
