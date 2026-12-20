@@ -838,6 +838,7 @@ function setUpControls() {
 
   element("tags").addEventListener("click", handleCategoryClick);
   element("table").addEventListener("click", handlePolicyToggle);
+  element("table").addEventListener("click", handleRoundsToggle);
   element("table").addEventListener("change", handleTimelineCheckbox);
   element("table").addEventListener("change", handleCalendarCheckbox);
   element("table").addEventListener("click", handleCalendarDownload);
@@ -969,6 +970,19 @@ function handleCategoryClick(event) {
   render();
 }
 
+function handleRoundsToggle(event) {
+  const key = event.target.dataset.toggleRounds;
+  if (!key) {
+    return;
+  }
+  if (expandedEditions.has(key)) {
+    expandedEditions.delete(key);
+  } else {
+    expandedEditions.add(key);
+  }
+  render();
+}
+
 function handlePolicyToggle(event) {
   const conferenceId = event.target.dataset.togglePolicy;
   if (!conferenceId) {
@@ -1030,15 +1044,61 @@ function renderCategoryButtons() {
 // Table
 // -----------------------------------------------------------------------------
 
+// Editions whose extra rounds are unfolded in the table, by editionKey. Not saved.
+const expandedEditions = new Set();
+
+// Rounds of one edition (SIGMOD '28 Rounds 1-4, VLDB's monthly deadlines) share this key.
+function editionKey(conference) {
+  return `${conference.name}-${conference.year}`;
+}
+
+// Group the visible rounds of each edition. Returns Map editionKey -> rounds by paper date.
+function groupByEdition(visibleConferences) {
+  const editions = new Map();
+  for (const conference of visibleConferences) {
+    const key = editionKey(conference);
+    if (!editions.has(key)) {
+      editions.set(key, []);
+    }
+    editions.get(key).push(conference);
+  }
+  for (const rounds of editions.values()) {
+    rounds.sort((a, b) => a.paperDate - b.paperDate);
+  }
+  return editions;
+}
+
+// The round an edition's row shows: the first one you can still make, else the first
+// one not yet passed, else the last one.
+function leadRound(rounds) {
+  return rounds.find((round) => deadlineStatus(round) === "ok")
+    || rounds.find((round) => deadlineStatus(round) !== "passed")
+    || rounds[rounds.length - 1];
+}
+
+// One row per edition, placed where its lead round falls in the sort order.
+// Its other rounds fold underneath.
 function renderTable(visibleConferences, timelineIds) {
+  const editions = groupByEdition(visibleConferences);
   const hiddenCount = conferences.length - visibleConferences.length;
   element("count").textContent = hiddenCount > 0
-    ? `(${visibleConferences.length} of ${conferences.length}, ${hiddenCount} hidden by filters)`
-    : `(${conferences.length})`;
+    ? `(${visibleConferences.length} of ${conferences.length} deadlines, ${hiddenCount} hidden by filters)`
+    : `(${conferences.length} deadlines)`;
 
   const rows = [];
   for (const conference of visibleConferences) {
-    rows.push(conferenceRow(conference, timelineIds.has(conference.id)));
+    const rounds = editions.get(editionKey(conference));
+    if (leadRound(rounds) !== conference) {
+      continue;
+    }
+    rows.push(conferenceRow(conference, timelineIds.has(conference.id), rounds));
+    if (expandedEditions.has(editionKey(conference))) {
+      for (const round of rounds) {
+        if (round !== conference) {
+          rows.push(roundRow(round, timelineIds.has(round.id)));
+        }
+      }
+    }
     if (settings.expandedConferenceIds.has(conference.id)) {
       rows.push(policyRow(conference));
     }
@@ -1046,7 +1106,8 @@ function renderTable(visibleConferences, timelineIds) {
   element("table").querySelector("tbody").innerHTML = rows.join("");
 }
 
-function conferenceRow(conference, isOnTimeline) {
+// Grey out rows you can't make; highlight the venue that rejected you.
+function statusClasses(conference) {
   const status = deadlineStatus(conference);
   const rowClasses = [];
   if (isRejectedVenue(conference)) {
@@ -1057,7 +1118,29 @@ function conferenceRow(conference, isOnTimeline) {
   if (status === "passed") {
     rowClasses.push("passed");
   }
+  return rowClasses;
+}
 
+// Another round of the edition above it: only what differs (its dates).
+function roundRow(conference, isOnTimeline) {
+  return `
+    <tr class="${["round-row", ...statusClasses(conference)].join(" ")}">
+      <td>
+        <input type="checkbox" data-timeline-id="${conference.id}" ${isOnTimeline ? "checked" : ""}
+               aria-label="Show ${escapeHtml(displayName(conference))} on timeline">
+      </td>
+      <td class="nm">↳ ${escapeHtml(conference.cycle || "")}</td>
+      <td></td>
+      <td class="dt">${tableDate(conference, conference.abstractDate)}</td>
+      <td class="dt paper">${tableDate(conference, conference.paperDate)}</td>
+      <td>${timeToPrepareCell(conference)}</td>
+      <td class="dt">${tableDate(conference, conference.notificationDate)}</td>
+      <td colspan="4"></td>
+    </tr>`;
+}
+
+function conferenceRow(conference, isOnTimeline, rounds) {
+  const rowClasses = statusClasses(conference);
   const isExpanded = settings.expandedConferenceIds.has(conference.id);
   const toggleLabel = isExpanded ? "hide ▴" : "policies ▾";
 
@@ -1067,7 +1150,7 @@ function conferenceRow(conference, isOnTimeline) {
         <input type="checkbox" data-timeline-id="${conference.id}" ${isOnTimeline ? "checked" : ""}
                aria-label="Show ${escapeHtml(displayName(conference))} on timeline">
       </td>
-      <td class="nm">${nameCell(conference)}</td>
+      <td class="nm">${nameCell(conference)}${roundsToggle(conference, rounds)}</td>
       <td class="fitcell">${relevanceCell(conference)}</td>
       <td class="dt">${tableDate(conference, conference.abstractDate)}</td>
       <td class="dt paper">${tableDate(conference, conference.paperDate)}${deadlineTimeNote(conference)}</td>
@@ -1078,6 +1161,19 @@ function conferenceRow(conference, isOnTimeline) {
       <td>${pageLimitCell(conference)}</td>
       <td><button class="expand" data-toggle-policy="${conference.id}">${toggleLabel}</button></td>
     </tr>`;
+}
+
+// "+3 more rounds ▾" under an edition with several rounds.
+function roundsToggle(conference, rounds) {
+  if (rounds.length < 2) {
+    return "";
+  }
+  const key = editionKey(conference);
+  const others = rounds.length - 1;
+  const label = expandedEditions.has(key)
+    ? "hide other rounds ▴"
+    : `+${others} more round${others === 1 ? "" : "s"} ▾`;
+  return `<button class="expand rounds-toggle" data-toggle-rounds="${escapeHtml(key)}">${label}</button>`;
 }
 
 // Small "23:59 AoE" under the paper deadline; hover shows it in your own time.
