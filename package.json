@@ -1,5 +1,6 @@
 {
   "name": "rejected",
+  "license": "MIT",
   "version": "1.0.0",
   "private": true,
   "description": "Systems / HPC conference deadlines, and where to resubmit after a rejection.",
