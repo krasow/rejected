@@ -4,6 +4,7 @@ fullName: ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems
 cfp: https://2028.sigmod.org/calls/pods-research/
 rank:
   ccf: 'B'
+  core: 'A*'
 categories:
   - databases
   - theory
