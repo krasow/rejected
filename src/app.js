@@ -236,6 +236,8 @@ function defaultSettings() {
     // Which round of the rejected venue: a conference id, "today" (a round not in the
     // data, rejected today), or "" = the round decided closest to today.
     rejectedRoundId: "",
+    // Main area of the paper, a CATEGORIES key; "" = the rejected venue's main area.
+    paperTopic: "",
     turnaroundWeeks: 0,
     sortBy: "relevance",
     hideImpossibleDeadlines: false,
@@ -269,6 +271,7 @@ function settingsFromStorage() {
 
   loaded.rejectedVenue = saved.rejectedVenue ?? loaded.rejectedVenue;
   loaded.rejectedRoundId = saved.rejectedRoundId ?? "";
+  loaded.paperTopic = Object.hasOwn(CATEGORIES, saved.paperTopic ?? "") ? saved.paperTopic : "";
   loaded.turnaroundWeeks = saved.turnaroundWeeks ?? loaded.turnaroundWeeks;
   loaded.sortBy = saved.sortBy ?? loaded.sortBy;
   loaded.hideImpossibleDeadlines = saved.hideImpossibleDeadlines ?? loaded.hideImpossibleDeadlines;
@@ -291,6 +294,7 @@ function saveSettings() {
   const toSave = {
     rejectedVenue: settings.rejectedVenue,
     rejectedRoundId: settings.rejectedRoundId,
+    paperTopic: settings.paperTopic,
     turnaroundWeeks: settings.turnaroundWeeks,
     sortBy: settings.sortBy,
     hideImpossibleDeadlines: settings.hideImpossibleDeadlines,
@@ -329,6 +333,9 @@ function settingsFromUrl(urlParams) {
   }
   if (urlParams.has("round")) {
     loaded.rejectedRoundId = urlParams.get("round");
+  }
+  if (Object.hasOwn(CATEGORIES, urlParams.get("topic") ?? "")) {
+    loaded.paperTopic = urlParams.get("topic");
   }
   if (urlParams.has("weeks")) {
     loaded.turnaroundWeeks = Math.max(0, Number(urlParams.get("weeks")) || 0);
@@ -386,6 +393,9 @@ function updateUrl() {
   }
   if (settings.rejectedRoundId) {
     urlParams.set("round", settings.rejectedRoundId);
+  }
+  if (settings.paperTopic) {
+    urlParams.set("topic", settings.paperTopic);
   }
   if (settings.turnaroundWeeks !== defaults.turnaroundWeeks) {
     urlParams.set("weeks", settings.turnaroundWeeks);
@@ -457,7 +467,18 @@ function isRejectedVenue(conference) {
   return conference.name === settings.rejectedVenue;
 }
 
-// How well a conference covers the topics of the one that rejected you, from 0 to 1.
+// The paper's areas, most important first: the rejected venue's categories, with
+// the paper's topic (if picked) moved or added to the front as its main area.
+// ASPLOS [arch, os, compilers] + topic os -> [os, arch, compilers].
+function paperCategories() {
+  const venueCategories = getRejectedVenue()?.categories ?? [];
+  if (!settings.paperTopic) {
+    return venueCategories;
+  }
+  return [settings.paperTopic, ...venueCategories.filter((tag) => tag !== settings.paperTopic)];
+}
+
+// How well a conference covers the topics of your paper (see paperCategories), from 0 to 1.
 //
 // Each conference has a list of category tags, most important first.
 // The first tag is a venue's main area, so it counts three times.
@@ -476,7 +497,7 @@ function relevanceScore(conference) {
     return 0;
   }
 
-  const rejectedWeights = tagWeights(rejectedVenue.categories);
+  const rejectedWeights = tagWeights(paperCategories());
   const candidateWeights = tagWeights(conference.categories);
 
   let shared = 0;
@@ -829,6 +850,11 @@ function setUpControls() {
 
   // Show the saved settings.
   element("rejected").value = settings.rejectedVenue;
+  const topicOptions = Object.entries(CATEGORIES).map(
+    ([key, name]) => `<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`
+  );
+  element("paperTopic").innerHTML = `<option value="">Same as the venue's main area</option>` + topicOptions.join("");
+  element("paperTopic").value = settings.paperTopic;
   element("turnaround").value = settings.turnaroundWeeks;
   element("sort").value = settings.sortBy;
   element("q").value = settings.searchText;
@@ -844,6 +870,10 @@ function setUpControls() {
   });
   onChange("rejectedRound", "change", (event) => {
     settings.rejectedRoundId = event.target.value;
+    markTimelineStale();
+  });
+  onChange("paperTopic", "change", (event) => {
+    settings.paperTopic = event.target.value;
     markTimelineStale();
   });
   onChange("turnaround", "input", (event) => {
