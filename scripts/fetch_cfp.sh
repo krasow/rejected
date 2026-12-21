@@ -5,6 +5,8 @@
 # and pull request, described by Claude in .cfp-prs/. Run it in tmux:
 #   scripts/fetch_cfp.sh
 set -euo pipefail
+# GH_TOKEN for gh
+[[ -f ~/.config/rejected-cfp.env ]] && source ~/.config/rejected-cfp.env
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WT="$HOME/.cache/rejected-cfp"
 mkdir -p "$REPO/logs"
