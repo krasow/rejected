@@ -38,6 +38,8 @@ td .tag { cursor: default; font-size: .68rem; padding: 0 .45rem; }
 .filters select.active, .filters input.active { border-color: var(--pico-primary); box-shadow: 0 0 0 1px var(--pico-primary); }
 .filters button { margin-bottom: 0; }
 .filters input[type=checkbox] { min-width: 0; }
+/* Pico stretches inputs to their label, so "from" (long label) and "to" (short) came out different widths. */
+.filters input[type=date] { width: 10.5rem; }
 .filters .filter-actions { display: flex; align-items: center; gap: .75rem; }
 .filters .filter-actions label.inline { margin-bottom: 0; }
 .filters label.inline:has(input:disabled) { opacity: .5; }
