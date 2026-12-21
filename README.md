@@ -74,3 +74,15 @@ rounds:
 ```
 
 When a CFP is published, update the dates, set `estimated: false`, and link the CFP in your PR.
+
+## Weekly CFP check
+
+`scripts/fetch_cfp.sh` runs Claude Code headless once a week with [`scripts/cfp_check_prompt.md`](scripts/cfp_check_prompt.md). It checks every conference against its official call for papers, updates the YAML files, adds next editions whose CFP is out, and opens one pull request per changed conference (described with the PR template, sources included). A conference that already has an open PR from an earlier week gets that PR updated instead. It works in its own git worktree, so your checkout isn't touched. Leave it running in tmux:
+
+```sh
+scripts/fetch_cfp.sh            # now, then every 7 days
+scripts/fetch_cfp.sh --once     # a single run
+scripts/fetch_cfp.sh --no-pr    # commit on local branches only
+```
+
+It needs `claude` and `gh` logged in. `CFP_BUDGET_USD` caps the cost of one run (default 15). Logs go to `logs/`.

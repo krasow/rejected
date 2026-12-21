@@ -11,7 +11,7 @@
 
 ## Checklist
 
-- [ ] Each conference is its own file at `conferences/<year>/<name>.yaml` (new conference? copy an existing file and edit it)
+- [ ] Each conference edition is one file at `conferences/<year>/<name>.yaml`, with several deadlines listed under `rounds:` (new conference? copy an existing file and edit it)
 - [ ] Dates are `YYYY-MM-DD`. Unknown values are left out (no need to write `null`)
 - [ ] Dates come from the official call for papers. If you guessed them from last year, set `estimated: true` and say where in `basedOn`
 - [ ] `categories` only uses keys from `conferences/categories.yaml`
