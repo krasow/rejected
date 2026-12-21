@@ -27,5 +27,5 @@ policy:
   rebuttal: true
   arxivAllowed: true
   arxivNotes: Allowed; disseminate as usual
-  aiNotes: Allowed, but must be fully disclosed in the Acknowledgments (not counted in the 10 pages)
+  aiNotes: Not stated in the CFP
   other: Lightweight double-blind. Rebuttal Mar 22–24. Cycle 1 was Sep 25, 2026.
