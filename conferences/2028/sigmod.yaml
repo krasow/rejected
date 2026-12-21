@@ -26,7 +26,8 @@ policy:
   other: >-
     Abstract + conflicts due a week before the paper. Author feedback about two months after the
     deadline; outcomes include revision (about a month to revise). Max 10 research submissions per author across all rounds and 3 per round; revisions don't count. A rejected paper can't
-    come back for a year. Artifacts required for Experimental & Analysis papers.
+    come back for 12 months or three rounds, whichever is less; withdrawing more than a week after
+    the deadline counts as a rejection. Artifacts are expected for all papers.
 notes: Notification is the first decision (accept, revise or reject). Published in PACMMOD.
 rounds:
   - cycle: Round 1
