@@ -37,7 +37,7 @@ const POLICY_FILTERS = [
   {
     field: "refsInLimit",
     label: "References",
-    options: [{ value: false, label: "Don't count toward limit" }, { value: true, label: "Count toward limit" }],
+    options: [{ value: false, label: "Outside page limit" }, { value: true, label: "Count toward limit" }],
   },
   {
     field: "blind",

@@ -34,12 +34,13 @@ td .tag { cursor: default; font-size: .68rem; padding: 0 .45rem; }
 .filters, .policy-filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
 .filters { margin-top: 1rem; }
 .filters label { font-size: .78rem; color: var(--pico-muted-color); margin-bottom: 0; }
-.filters select, .filters input { padding: .3rem .6rem; font-size: .85rem; height: auto; margin: .15rem 0 0; min-width: 150px; }
+/* One width for every labelled filter box. Otherwise Pico sizes each to its
+   label and its longest option, and they all come out different. */
+.filters label:not(.inline) { width: 11.5rem; }
+.filters select, .filters input { padding: .3rem .6rem; font-size: .85rem; height: auto; margin: .15rem 0 0; }
+.filters label:not(.inline) > select, .filters label:not(.inline) > input { width: 100%; }
 .filters select.active, .filters input.active { border-color: var(--pico-primary); box-shadow: 0 0 0 1px var(--pico-primary); }
 .filters button { margin-bottom: 0; }
-.filters input[type=checkbox] { min-width: 0; }
-/* Pico stretches inputs to their label, so "from" (long label) and "to" (short) came out different widths. */
-.filters input[type=date] { width: 10.5rem; }
 .filters .filter-actions { display: flex; align-items: center; gap: .75rem; }
 .filters .filter-actions label.inline { margin-bottom: 0; }
 .filters label.inline:has(input:disabled) { opacity: .5; }
