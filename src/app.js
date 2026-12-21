@@ -847,8 +847,9 @@ function isBetterChain(a, b) {
 
 function renderChainSummary(chain, numberTicked) {
   const summary = element("chainSummary");
-  if (numberTicked === 0) {
-    summary.innerHTML = "Tick conferences below to plan a resubmission chain from them.";
+  // Nothing ticked: the empty timeline already says what to do.
+  summary.hidden = numberTicked === 0;
+  if (summary.hidden) {
     return;
   }
   if (chain.length === 0) {
