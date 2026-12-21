@@ -63,6 +63,9 @@
       <label>to
         <input type="date" id="deadlineTo">
       </label>
+      <label title="Hide conferences whose fit to your paper is below this (0-100). Needs a rejected venue.">Minimum fit
+        <input type="number" id="minimumFit" min="0" max="100" step="5" placeholder="0">
+      </label>
       <!-- "At least this tier" dropdowns, built by app.js from RANK_LISTS -->
       <div id="rankFilters" class="policy-filters"></div>
       <!-- One dropdown per policy filter, built by app.js from POLICY_FILTERS -->

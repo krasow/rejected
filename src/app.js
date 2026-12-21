@@ -246,6 +246,8 @@ function defaultSettings() {
     timelineConferenceIds: null,
     deadlineFrom: "",
     deadlineTo: "",
+    // Hide conferences whose fit (0-100) is below this. 0 = off. Needs a rejected venue.
+    minimumFit: 0,
     // field -> chosen value, e.g. { arxivAllowed: true }. Missing field = "Any".
     policyFilters: {},
     // Keep conferences whose policy is unknown (null) when a policy filter is set.
@@ -278,6 +280,7 @@ function settingsFromStorage() {
   loaded.selectedCategories = new Set(saved.selectedCategories ?? []);
   loaded.timelineConferenceIds = saved.timelineConferenceIds ? new Set(saved.timelineConferenceIds) : null;
   loaded.deadlineFrom = saved.deadlineFrom ?? "";
+  loaded.minimumFit = clampFit(saved.minimumFit);
   loaded.deadlineTo = saved.deadlineTo ?? "";
   // Keep only filters that still exist (field names can change between versions).
   for (const filter of POLICY_FILTERS) {
@@ -300,6 +303,7 @@ function saveSettings() {
     hideImpossibleDeadlines: settings.hideImpossibleDeadlines,
     selectedCategories: [...settings.selectedCategories],
     deadlineFrom: settings.deadlineFrom,
+    minimumFit: settings.minimumFit,
     deadlineTo: settings.deadlineTo,
     policyFilters: settings.policyFilters,
     includeUnknownPolicies: settings.includeUnknownPolicies,
@@ -356,6 +360,7 @@ function settingsFromUrl(urlParams) {
     loaded.timelineConferenceIds = new Set(splitList(urlParams.get("show")));
   }
   loaded.deadlineFrom = urlParams.get("from") ?? "";
+  loaded.minimumFit = clampFit(urlParams.get("fit"));
   loaded.deadlineTo = urlParams.get("to") ?? "";
   loaded.searchText = (urlParams.get("q") ?? "").toLowerCase();
 
@@ -376,6 +381,11 @@ function settingsFromUrl(urlParams) {
     }
   }
   return loaded;
+}
+
+// Any input -> a whole number from 0 to 100 (bad input -> 0, i.e. no filter).
+function clampFit(value) {
+  return Math.min(100, Math.max(0, Math.round(Number(value) || 0)));
 }
 
 // "a,b,,c" -> ["a", "b", "c"]
@@ -414,6 +424,9 @@ function updateUrl() {
   }
   if (settings.timelineConferenceIds !== null) {
     urlParams.set("show", [...settings.timelineConferenceIds].join(","));
+  }
+  if (settings.minimumFit) {
+    urlParams.set("fit", settings.minimumFit);
   }
   if (settings.deadlineFrom) {
     urlParams.set("from", settings.deadlineFrom);
@@ -601,6 +614,13 @@ function matchesFilters(conference) {
 
   if (settings.hideImpossibleDeadlines && !isRejectedVenue(conference)) {
     if (deadlineStatus(conference) !== "ok") {
+      return false;
+    }
+  }
+
+  // Same rounding as the Fit column, so "at least 70" keeps a venue showing 70.
+  if (settings.minimumFit && getRejectedVenue() && !isRejectedVenue(conference)) {
+    if (Math.round(relevanceScore(conference) * 100) < settings.minimumFit) {
       return false;
     }
   }
@@ -911,6 +931,10 @@ function setUpControls() {
   });
 
   element("deadlineFrom").value = settings.deadlineFrom;
+  element("minimumFit").value = settings.minimumFit || "";
+  onChange("minimumFit", "input", (event) => {
+    settings.minimumFit = clampFit(event.target.value);
+  });
   element("deadlineTo").value = settings.deadlineTo;
   onChange("deadlineFrom", "change", (event) => {
     settings.deadlineFrom = event.target.value;
@@ -1010,6 +1034,7 @@ function resetFilters() {
   settings.selectedCategories.clear();
   settings.deadlineFrom = "";
   settings.deadlineTo = "";
+  settings.minimumFit = 0;
   settings.policyFilters = {};
   settings.minimumRanks = {};
   settings.includeUnknownPolicies = false;
@@ -1017,6 +1042,7 @@ function resetFilters() {
   settings.hideImpossibleDeadlines = false;
   element("deadlineFrom").value = "";
   element("deadlineTo").value = "";
+  element("minimumFit").value = "";
   element("q").value = "";
   element("hideInfeasible").checked = false;
   element("includeUnknown").checked = false;
@@ -1937,6 +1963,7 @@ function renderVenuePrompt() {
 
   const sortSelect = element("sort");
   sortSelect.querySelector('option[value="relevance"]').disabled = !hasVenue;
+  element("minimumFit").disabled = !hasVenue;
   sortSelect.value = effectiveSort();
 }
 
