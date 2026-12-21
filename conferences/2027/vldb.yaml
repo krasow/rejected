@@ -35,7 +35,8 @@ notes: >-
   Notification is the initial decision, "usually" by the 15th of the month after the deadline.
   To be presented at VLDB 2027, a revised paper must be in by Jun 1, 2027 (acceptance by Jul 1);
   later ones roll over to VLDB 2028. Vol. 20's last deadline is Mar 1, 2027; no Vol. 21 (VLDB 2028)
-  dates were published on vldb.org as of Dec 2026.
+  deadlines were published on vldb.org as of Dec 20, 2026. VLDB 2028 will be in Marrakech, Morocco,
+  Aug 28 – Sep 1, 2028.
 # Vol. 20 deadlines run monthly from Apr 1, 2026; only the ones still ahead are listed.
 rounds:
   - cycle: January
