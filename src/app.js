@@ -1056,6 +1056,12 @@ function resetFilters() {
 
 // Make each policy dropdown show the current setting, highlighted when in use.
 function renderPolicyFilters() {
+  // "Include unknown" only changes anything once a policy filter is set.
+  const hasPolicyFilter = Object.keys(settings.policyFilters).length > 0;
+  element("includeUnknown").disabled = !hasPolicyFilter;
+  element("includeUnknownLabel").title = hasPolicyFilter
+    ? "Many calls for papers don't state every policy"
+    : "Set a policy filter (arXiv, appendix, …) first: this only affects those";
   for (const select of element("policyFilters").querySelectorAll("select")) {
     const filter = POLICY_FILTERS[select.dataset.filterIndex];
     const isActive = filter.field in settings.policyFilters;

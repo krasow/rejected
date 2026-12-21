@@ -70,10 +70,13 @@
       <div id="rankFilters" class="policy-filters"></div>
       <!-- One dropdown per policy filter, built by app.js from POLICY_FILTERS -->
       <div id="policyFilters" class="policy-filters"></div>
-      <label class="inline" title="Many calls for papers don't state every policy">
-        <input type="checkbox" role="switch" id="includeUnknown"> Include venues where the policy is unknown
-      </label>
-      <button type="button" class="secondary outline sm" id="resetFilters">Reset filters</button>
+      <!-- Kept together so they never wrap onto separate lines -->
+      <div class="filter-actions">
+        <label class="inline" id="includeUnknownLabel" title="Many calls for papers don't state every policy">
+          <input type="checkbox" role="switch" id="includeUnknown"> Include venues where the policy is unknown
+        </label>
+        <button type="button" class="secondary outline sm" id="resetFilters">Reset filters</button>
+      </div>
     </div>
   </section>
 

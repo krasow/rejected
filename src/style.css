@@ -38,6 +38,9 @@ td .tag { cursor: default; font-size: .68rem; padding: 0 .45rem; }
 .filters select.active, .filters input.active { border-color: var(--pico-primary); box-shadow: 0 0 0 1px var(--pico-primary); }
 .filters button { margin-bottom: 0; }
 .filters input[type=checkbox] { min-width: 0; }
+.filters .filter-actions { display: flex; align-items: center; gap: .75rem; }
+.filters .filter-actions label.inline { margin-bottom: 0; }
+.filters label.inline:has(input:disabled) { opacity: .5; }
 .filters label.inline { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--pico-color); margin-bottom: .35rem; }
 
 .section-head { display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; }
