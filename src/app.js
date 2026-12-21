@@ -1964,6 +1964,10 @@ function renderVenuePrompt() {
   const sortSelect = element("sort");
   sortSelect.querySelector('option[value="relevance"]').disabled = !hasVenue;
   element("minimumFit").disabled = !hasVenue;
+  // Outline filter inputs that are in use, like the rank and policy dropdowns.
+  element("minimumFit").classList.toggle("active", hasVenue && settings.minimumFit > 0);
+  element("deadlineFrom").classList.toggle("active", Boolean(settings.deadlineFrom));
+  element("deadlineTo").classList.toggle("active", Boolean(settings.deadlineTo));
   sortSelect.value = effectiveSort();
 }
 
