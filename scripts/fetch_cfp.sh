@@ -37,10 +37,10 @@ check() {
     git add "$file"
     git commit --quiet -m "$title"
     git push --quiet -u origin "$branch"
-    gh pr create --base main --head "$branch" --title "$title" \
-      --body "$(tail -n +2 "$desc" 2>/dev/null || echo "Changed by the weekly CFP check; please check it against the official CFP.")
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+    local body
+    body="$(tail -n +2 "$desc" 2>/dev/null || echo "Changed by the weekly CFP check; please check it against the official CFP.")"
+    body+=$'\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)'
+    gh pr create --base main --head "$branch" --title "$title" --body "$body"
     git checkout --quiet cfp-main
   done
 }
