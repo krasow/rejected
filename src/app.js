@@ -467,18 +467,26 @@ function isRejectedVenue(conference) {
   return conference.name === settings.rejectedVenue;
 }
 
-// The paper's areas, most important first: the rejected venue's categories, with
-// the paper's topic (if picked) moved or added to the front as its main area.
-// ASPLOS [arch, os, compilers] + topic os -> [os, arch, compilers].
-function paperCategories() {
+// The paper's areas and how much each counts, as a Map like tagWeights gives.
+// No topic picked: the rejected venue's categories (tagWeights).
+// A topic picked: it is the paper's main area and carries 3/4 of the weight; the
+// venue's other categories share the last 1/4. A venue's tags describe the venue,
+// not your paper, so they must not outvote what you said the paper is about:
+// IPDPS [parallel, hpc, distributed, perf] + topic arch -> arch 3, the rest 0.25 each.
+function paperWeights() {
   const venueCategories = getRejectedVenue()?.categories ?? [];
   if (!settings.paperTopic) {
-    return venueCategories;
+    return tagWeights(venueCategories);
   }
-  return [settings.paperTopic, ...venueCategories.filter((tag) => tag !== settings.paperTopic)];
+  const others = venueCategories.filter((tag) => tag !== settings.paperTopic);
+  const weights = new Map([[settings.paperTopic, 3]]);
+  for (const tag of others) {
+    weights.set(tag, 1 / others.length);
+  }
+  return weights;
 }
 
-// How well a conference covers the topics of your paper (see paperCategories), from 0 to 1.
+// How well a conference covers the topics of your paper (see paperWeights), from 0 to 1.
 //
 // Each conference has a list of category tags, most important first.
 // The first tag is a venue's main area, so it counts three times.
@@ -497,7 +505,7 @@ function relevanceScore(conference) {
     return 0;
   }
 
-  const rejectedWeights = tagWeights(paperCategories());
+  const rejectedWeights = paperWeights();
   const candidateWeights = tagWeights(conference.categories);
 
   let shared = 0;
