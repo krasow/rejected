@@ -23,7 +23,8 @@ check() {
 
   npm run build --silent > /dev/null || { echo "build fails; no PRs opened"; return; }
   local open_prs
-  open_prs="$(gh pr list --state open --json headRefName --jq '.[].headRefName')"
+  open_prs="$(timeout 60 gh pr list --state open --json headRefName --jq '.[].headRefName')" \
+    || { echo "gh pr list failed; no PRs opened"; return 1; }
 
   # One branch and PR per changed conference file.
   for file in $(git status --porcelain --untracked-files=all conferences | awk '{print $NF}'); do
@@ -36,11 +37,12 @@ check() {
     git checkout --quiet -b "$branch" cfp-main
     git add "$file"
     git commit --quiet -m "$title"
-    git push --quiet -u origin "$branch"
+    git push --quiet -u origin "$branch" || { echo "$file: push failed"; return 1; }
     local body
     body="$(tail -n +2 "$desc" 2>/dev/null || echo "Changed by the weekly CFP check; please check it against the official CFP.")"
     body+=$'\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)'
-    gh pr create --base main --head "$branch" --title "$title" --body "$body"
+    timeout 60 gh pr create --base main --head "$branch" --title "$title" --body "$body" \
+      || { echo "$file: gh pr create failed; branch $branch is pushed"; return 1; }
     git checkout --quiet cfp-main
   done
 }
