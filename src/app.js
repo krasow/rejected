@@ -461,8 +461,15 @@ function isRejectedVenue(conference) {
 //
 // Each conference has a list of category tags, most important first.
 // The first tag is a venue's main area, so it counts twice.
-// The score is: (weight of shared tags) / (weight of the rejected venue's tags).
+// The score is: (weighted coverage of the rejected venue's tags) / (their total weight).
 // Broad venues like SC are not penalized for covering extra topics.
+//
+// A rejected tag is covered fully by the same tag (half, if it is the rejected
+// venue's main area but not the candidate's), and partly by related areas
+// (RELATED_CATEGORIES). Several partial matches add up, but never past full
+// coverage: coverage = 1 - product of (1 - match) over the candidate's tags.
+// Without this, a venue with a single tag (MICRO: arch) scores 0 against
+// everything that doesn't also say "arch", even SC.
 function relevanceScore(conference) {
   const rejectedVenue = getRejectedVenue();
   if (!rejectedVenue) {
@@ -475,11 +482,36 @@ function relevanceScore(conference) {
   let shared = 0;
   let total = 0;
   for (const [tag, rejectedWeight] of rejectedWeights) {
-    const candidateWeight = candidateWeights.get(tag) || 0;
-    shared += Math.min(rejectedWeight, candidateWeight);
+    let missed = 1;
+    for (const [candidateTag, candidateWeight] of candidateWeights) {
+      const match = categoryRelatedness(tag, candidateTag) * Math.min(rejectedWeight, candidateWeight) / rejectedWeight;
+      missed *= 1 - match;
+    }
+    shared += rejectedWeight * (1 - missed);
     total += rejectedWeight;
   }
   return total === 0 ? 0 : shared / total;
+}
+
+// How much a paper in one area could fit a venue in another, from 0 to 1.
+// Symmetric; pairs not listed are 0. A judgment call, not data: tune freely.
+const RELATED_CATEGORIES = {
+  arch: { hpc: 0.5, parallel: 0.5, compilers: 0.5, perf: 0.5, mlsys: 0.4, os: 0.3, storage: 0.2, networking: 0.2 },
+  hpc: { parallel: 0.6, perf: 0.5, distributed: 0.4, storage: 0.3, networking: 0.3, mlsys: 0.3, compilers: 0.3, cloud: 0.2 },
+  parallel: { distributed: 0.5, theory: 0.5, compilers: 0.4, perf: 0.4, mlsys: 0.3 },
+  distributed: { cloud: 0.6, networking: 0.4, storage: 0.4, os: 0.4, mlsys: 0.4, databases: 0.3 },
+  os: { storage: 0.5, cloud: 0.4, networking: 0.3, perf: 0.3, compilers: 0.2 },
+  cloud: { networking: 0.4, storage: 0.3, mlsys: 0.3, databases: 0.2 },
+  storage: { databases: 0.5 },
+  compilers: { mlsys: 0.4 },
+  databases: { theory: 0.2 },
+};
+
+function categoryRelatedness(a, b) {
+  if (a === b) {
+    return 1;
+  }
+  return RELATED_CATEGORIES[a]?.[b] ?? RELATED_CATEGORIES[b]?.[a] ?? 0;
 }
 
 // ["hpc", "parallel"] -> Map { hpc: 2, parallel: 1 }
