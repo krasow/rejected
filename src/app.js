@@ -728,7 +728,12 @@ function getVisibleConferences() {
 
 // The default timeline: the most relevant conferences you can still make,
 // among those that pass the current filters, at most one round per edition.
+// Nothing until a rejected venue is picked: with no fit to rank by and no
+// rejection date, the "top 6" would just be the next 6 deadlines.
 function automaticTimelinePicks() {
+  if (!getRejectedVenue()) {
+    return new Set();
+  }
   const candidates = getVisibleConferences().filter(
     (conference) => !isRejectedVenue(conference) && deadlineStatus(conference) === "ok"
   );
@@ -1076,6 +1081,12 @@ function markTimelineStale() {
 
 function renderPickButton() {
   const button = element("autoPick");
+  button.disabled = !getRejectedVenue();
+  if (button.disabled) {
+    button.classList.remove("attention");
+    button.title = "Pick the venue that rejected you first: the top 6 are ranked by fit to it";
+    return;
+  }
   button.classList.toggle("attention", timelineIsStale);
   button.title = timelineIsStale
     ? "You changed the venue or round: replace your ticks with the top 6 for it"
@@ -1746,7 +1757,10 @@ function renderTimeline(timelineIds, visibleConferences, chain) {
   const pickedConferences = visibleConferences.filter((conference) => timelineIds.has(conference.id));
 
   if (pickedConferences.length === 0) {
-    container.innerHTML = `<div class="tl-empty">Tick conferences below (or "Pick top 6") to see them on the timeline. Only conferences that match your filters are shown.</div>`;
+    const howToFill = getRejectedVenue()
+      ? `Tick conferences below (or "Pick top 6")`
+      : `Pick the venue that rejected you to see the 6 best fits here, or tick conferences below`;
+    container.innerHTML = `<div class="tl-empty">${howToFill} to see them on the timeline. Only conferences that match your filters are shown.</div>`;
     return;
   }
 
